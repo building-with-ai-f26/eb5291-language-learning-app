@@ -14,17 +14,22 @@
   <body>
     <main class="app">
       <section class="welcome" id="welcome-screen" aria-labelledby="welcome-title">
-        <div class="welcome-entry">
+        <div class="welcome-entry sign-in-entry">
           <p class="app-brand"><span aria-hidden="true">🌐</span></p>
           <h1 id="welcome-title" tabindex="-1">Word of Mouth</h1>
           <p class="description">Learn Spanish words and see how they fit together.</p>
-          <div class="vocabulary-actions">
-            <button class="vocabulary-button welcome-action" id="create-local-profile" type="button">Create local profile</button>
-            <button class="vocabulary-button welcome-action" id="continue-local-profile" type="button" hidden></button>
+          <div class="sign-in-actions">
+            <div data-google-auth hidden></div>
+            <div class="sign-in-divider" aria-hidden="true">or</div>
+            <button class="vocabulary-button" id="create-local-profile" type="button">Learn as a guest</button>
+            <button class="vocabulary-button" id="continue-local-profile" type="button" hidden></button>
           </div>
-          <p class="welcome-storage">Local profile · Saved in this browser</p>
+          <p class="welcome-storage">Guest progress stays in this browser.</p>
         </div>
-        <div data-worked-example></div>
+        <div class="sign-in-word-pair">
+          <p lang="es">hola</p>
+          <p lang="en">hello</p>
+        </div>
       </section>
 
       <section class="welcome" id="username-screen" aria-labelledby="username-title" hidden>

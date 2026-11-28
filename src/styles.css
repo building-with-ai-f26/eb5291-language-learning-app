@@ -1305,3 +1305,89 @@ button:focus-visible {
     grid-column: auto;
   }
 }
+
+/* Welcome screen */
+.app:has(> #welcome-screen:not([hidden])) {
+  max-width: 66rem;
+  padding-block: clamp(2.25rem, 9vh, 7rem);
+}
+
+#welcome-screen .sign-in-entry h1 {
+  margin-top: 0.65rem;
+  font-size: clamp(2.65rem, 7vw, 4.65rem);
+  font-weight: 750;
+  line-height: 1.02;
+}
+
+.sign-in-actions {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 23rem;
+  margin-top: 1.65rem;
+}
+
+.sign-in-actions .vocabulary-button {
+  width: 100%;
+  min-height: 3rem;
+}
+
+.sign-in-actions [data-google-auth] .vocabulary-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.sign-in-actions [data-google-auth] .vocabulary-button:enabled:hover {
+  border-color: var(--ink);
+}
+
+.sign-in-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.sign-in-divider::before,
+.sign-in-divider::after {
+  flex: 1;
+  border-top: 1px solid var(--divider);
+  content: "";
+}
+
+.sign-in-actions [data-google-auth][hidden] + .sign-in-divider {
+  display: none;
+}
+
+.sign-in-word-pair {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.sign-in-word-pair p {
+  width: min(15rem, 75%);
+  margin: 0;
+  padding: 0.5em 1em;
+  border: 1px solid var(--divider);
+  border-radius: 0.85rem;
+  background: var(--mint);
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-9%) rotate(-7deg);
+}
+
+.sign-in-word-pair p + p {
+  margin-top: -0.55em;
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateX(13%) rotate(7deg);
+}
+
+@media (max-width: 47.99rem) {
+  #welcome-screen {
+    gap: 1.25rem;
+  }
+}
