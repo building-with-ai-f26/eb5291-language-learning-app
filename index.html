@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#FFFFFF">
     <title>Word of Mouth | Learning path</title>
     <link rel="stylesheet" href="./src/styles.css">
+    <script type="module" src="./src/google-auth.js"></script>
     <script type="module" src="./src/onboarding.js"></script>
     <script type="module" src="./src/analytics.js"></script>
     <script type="module" src="./src/topics.js"></script>
@@ -63,6 +64,7 @@
           <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
           <div class="path-profile">
             <span id="learning-username"></span>
+            <div data-google-auth hidden></div>
             <button class="vocabulary-button" type="button" data-leave-profile>Leave profile</button>
           </div>
         </div>
@@ -109,6 +111,7 @@
           <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
           <div class="path-profile">
             <span id="path-username"></span>
+            <div data-google-auth hidden></div>
             <button class="vocabulary-button" id="leave-profile" type="button" data-leave-profile>Leave profile</button>
           </div>
         </header>
