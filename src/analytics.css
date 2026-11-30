@@ -27,7 +27,8 @@
   margin-block: 0.5rem;
 }
 
-.analytics-actions button {
+.analytics-actions button,
+.recording-control button {
   min-height: 2.5rem;
   padding: 0.4rem 0.7rem;
   border: 1px solid var(--divider, #e0e6e4);
@@ -36,6 +37,22 @@
   color: #222;
   font: inherit;
   cursor: pointer;
+}
+
+.recording-control:not([hidden]) {
+  position: fixed;
+  z-index: 10;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--divider, #e0e6e4);
+  border-radius: 0.65rem;
+  background: var(--surface, white);
+  color: var(--ink, #222);
 }
 
 .analytics-actions button:disabled {

@@ -8,7 +8,6 @@ const events = new Set(['$pageview', clickEvent]);
 const consentKey = `word-of-mouth.analytics-consent.${surface}`;
 const token = import.meta.env.VITE_POSTHOG_TOKEN?.trim();
 const apiHost = import.meta.env.VITE_POSTHOG_API_HOST?.trim();
-const fictionalUsername = 'Build 2 Demo';
 const replayAvailable = surface === 'learner_app'
   && (import.meta.env.DEV || import.meta.env.VITE_POSTHOG_REPLAY_TEST === 'true');
 const eventKeys = new Set(['token', 'distinct_id', '$device_id', '$session_id', '$window_id', '$process_person_profile']);
@@ -16,35 +15,41 @@ let consent;
 let sdk;
 let loading;
 let replay = false;
+let replayAttempt = 0;
 let replayStatusTimer;
 
 panel.className = 'analytics-panel';
 panel.innerHTML = `
   <details>
     <summary>Privacy choices</summary>
-    <p>Optional analytics counts visits and the main action on this page. Session replay is off unless you start a separate masked test.</p>
+    <p>Optional analytics counts visits and the main action on this page.</p>
     <div class="analytics-actions">
       <button type="button" data-allow>Allow analytics</button>
       <button type="button" data-decline>Decline analytics</button>
     </div>
     <div data-replay hidden>
-      <p>Inputs and page text are masked during this test.</p>
-      <label><input type="checkbox" data-fictional> I’m using a fictional profile in this tab.</label>
+      <p>Session recording is optional and off by default. If you start it, PostHog records how you use this page with all page text and inputs masked. You can stop at any time.</p>
       <div class="analytics-actions">
-        <button type="button" data-start-replay>Start masked test replay</button>
-        <button type="button" data-stop-replay hidden>Stop test replay</button>
+        <button type="button" data-start-replay>Allow and start masked recording</button>
       </div>
+      <p data-replay-status role="status"></p>
     </div>
     <p data-analytics-status role="status"></p>
-  </details>`;
+  </details>
+  <div class="recording-control" data-recording-control hidden>
+    <span data-recording-state role="status"></span>
+    <button type="button" data-stop-replay>Stop recording</button>
+  </div>`;
 
 const allow = panel.querySelector('[data-allow]');
 const decline = panel.querySelector('[data-decline]');
 const status = panel.querySelector('[data-analytics-status]');
-const testReplay = panel.querySelector('[data-replay]');
-const fictional = panel.querySelector('[data-fictional]');
+const replayControls = panel.querySelector('[data-replay]');
+const replayStatus = panel.querySelector('[data-replay-status]');
 const startReplay = panel.querySelector('[data-start-replay]');
 const stopReplay = panel.querySelector('[data-stop-replay]');
+const recordingControl = panel.querySelector('[data-recording-control]');
+const recordingState = panel.querySelector('[data-recording-state]');
 
 try {
   consent = localStorage.getItem(consentKey);
@@ -61,17 +66,16 @@ function saveConsent(choice) {
   }
 }
 
-function fictionalProfileActive() {
-  return Boolean(document.querySelector('#learning-home:not([hidden]), #spanish-course:not([hidden])'))
-    && document.querySelector('#learning-username')?.textContent === fictionalUsername;
+function learningProfileActive() {
+  return Boolean(document.querySelector('#learning-home:not([hidden]), #spanish-course:not([hidden])'));
 }
 
 function updateReplayControls() {
-  const eligible = replayAvailable && consent === 'allowed' && sdk && fictionalProfileActive();
-  testReplay.hidden = !eligible;
+  const eligible = replayAvailable && consent === 'allowed' && sdk && learningProfileActive();
+  replayControls.hidden = !eligible;
   if (!eligible && replay) {
     endReplay();
-    status.textContent = 'Test replay stopped when you left the profile.';
+    status.textContent = 'Recording stopped when you left the profile.';
   }
 }
 
@@ -80,7 +84,6 @@ if (replayAvailable) {
   for (const selector of ['#learning-home', '#spanish-course']) {
     observer.observe(document.querySelector(selector), { attributes: true, attributeFilter: ['hidden'] });
   }
-  observer.observe(document.querySelector('#learning-username'), { childList: true });
 }
 
 function filterEvent(event) {
@@ -164,43 +167,72 @@ allow.addEventListener('click', () => {
 });
 
 function endReplay() {
-  clearTimeout(replayStatusTimer);
-  if (replay) sdk.stopSessionRecording();
+  clearInterval(replayStatusTimer);
+  replayAttempt += 1;
+  const wasRecording = replay;
   replay = false;
-  startReplay.hidden = false;
-  stopReplay.hidden = true;
-  fictional.checked = false;
+  if (wasRecording) sdk.stopSessionRecording();
+  startReplay.disabled = false;
+  recordingControl.hidden = true;
 }
 
 decline.addEventListener('click', () => {
   endReplay();
   saveConsent('declined');
   sdk?.opt_out_capturing();
-  testReplay.hidden = true;
+  replayControls.hidden = true;
+  replayStatus.textContent = '';
   status.textContent = 'Analytics and replay are off.';
 });
 
-startReplay.addEventListener('click', () => {
-  if (!replayAvailable || consent !== 'allowed' || !sdk || replay || !fictionalProfileActive()) return;
-  if (!fictional.checked) {
-    status.textContent = 'Confirm this is a fictional profile before starting replay.';
+startReplay.addEventListener('click', async () => {
+  if (!replayAvailable || consent !== 'allowed' || !sdk || replay || !learningProfileActive()) return;
+  replay = true;
+  const attempt = ++replayAttempt;
+  startReplay.disabled = true;
+  recordingControl.hidden = false;
+  recordingState.textContent = 'Starting masked recording…';
+  replayStatus.textContent = '';
+  stopReplay.focus();
+
+  try {
+    // Load the installed recorder only after separate recording consent.
+    await import('posthog-js/dist/posthog-recorder');
+    if (attempt !== replayAttempt) return;
+    sdk.startSessionRecording();
+  } catch {
+    if (attempt === replayAttempt) reportReplayFailure();
     return;
   }
-  replay = true;
-  sdk.startSessionRecording();
-  startReplay.hidden = true;
-  stopReplay.hidden = false;
-  status.textContent = 'Masked test replay requested. Stop it when you finish testing.';
-  replayStatusTimer = setTimeout(() => {
-    if (replay && !sdk.sessionRecordingStarted()) {
-      status.textContent = 'Replay hasn’t started. Check whether the project and browser allow recording.';
+
+  const deadline = Date.now() + 8000;
+  replayStatusTimer = setInterval(() => {
+    if (sdk.sessionRecordingStarted()) {
+      clearInterval(replayStatusTimer);
+      recordingState.textContent = 'Masked recording is on';
+    } else if (Date.now() >= deadline) {
+      reportReplayFailure();
     }
-  }, 8000);
+  }, 250);
 });
+
+function reportReplayFailure() {
+  endReplay();
+  replayStatus.textContent = 'Recording couldn’t start in this browser. You can keep learning.';
+  if (panel.contains(document.activeElement) || document.activeElement === document.body) {
+    focusReplayChoice();
+  }
+}
+
+function focusReplayChoice() {
+  if (panel.querySelector('details').open) startReplay.focus();
+  else panel.querySelector('summary').focus();
+}
 
 stopReplay.addEventListener('click', () => {
   endReplay();
-  status.textContent = 'Test replay stopped. Analytics is still allowed.';
+  replayStatus.textContent = 'Recording stopped. Analytics is still allowed.';
+  focusReplayChoice();
 });
 
 document.addEventListener('click', (event) => {
