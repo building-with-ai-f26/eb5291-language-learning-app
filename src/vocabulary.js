@@ -1,7 +1,7 @@
 import { everydayWords, vocabulary } from './vocabulary-content.js';
 import { openSentences } from './sentences.js';
 import { shuffle } from './shuffle.js';
-import { createHearIt, hasLessonAudio } from './lesson-audio.js';
+import { createVocabularyHearIt } from './lesson-audio.js';
 
 const path = document.querySelector('.path');
 const openButton = document.querySelector('#open-vocabulary');
@@ -17,6 +17,7 @@ const exampleMeaning = document.querySelector('#example-meaning');
 const meaning = document.querySelector('#vocabulary-meaning');
 const revealButton = document.querySelector('#reveal-meaning');
 const nextButton = document.querySelector('#next-card');
+const nextHint = document.querySelector('#next-card-hint');
 const reviewProgress = document.querySelector('#review-progress');
 const progressBar = document.querySelector('#review-progress-bar');
 const practiceSummary = document.querySelector('#practice-summary');
@@ -109,13 +110,11 @@ function showCard(index) {
   progressBar.max = words.length;
   progressBar.value = reviewing ? index : index + Number(practice.answered);
   word.textContent = entry.spanish;
-  if (hasLessonAudio) {
-    hearIt?.remove();
-    hearIt = undefined;
-    if (!reviewing) {
-      hearIt = createHearIt(entry.id, entry.spanish);
-      revealButton.before(hearIt);
-    }
+  hearIt?.remove();
+  hearIt = undefined;
+  if (!reviewing) {
+    hearIt = createVocabularyHearIt(entry.id, entry.spanish);
+    revealButton.before(hearIt);
   }
   meaning.textContent = entry.english;
   meaning.hidden = true;
@@ -127,6 +126,8 @@ function showCard(index) {
   exampleMeaning.textContent = entry.example.english;
   revealButton.hidden = reviewing;
   nextButton.hidden = reviewing;
+  nextButton.disabled = !reviewing && !practice.attempted;
+  nextHint.hidden = !nextButton.disabled;
   nextButton.textContent = reviewing ? 'Continue' : lastCard ? 'Finish practice'
     : (index + 1) % practice.setSize === 0 ? 'Next set' : 'Next card';
 
@@ -196,7 +197,7 @@ function openWordView(onBack, viewTitle) {
 }
 
 export function openWords(entries, { key, alternatives, setSize, onBack = null }) {
-  practice = practiceSessions.get(key) ?? { entries: [], index: 0, answered: false };
+  practice = practiceSessions.get(key) ?? { entries: [], index: 0, answered: false, attempted: false };
   const existingIds = new Set(practice.entries.map(({ id }) => id));
   practice.entries.push(...entries.filter(({ id }) => !existingIds.has(id)));
   Object.assign(practice, { alternatives, setSize, onBack });
@@ -250,10 +251,15 @@ answerButtons.forEach((button) => {
       score += Number(correct);
       progressBar.value = cardIndex + 1;
       nextButton.hidden = false;
-    } else if (correct) {
-      practice.answered = true;
-      progressBar.value = cardIndex + 1;
-      reviewProgress.textContent = practiceProgress(cardIndex + 1);
+    } else {
+      practice.attempted = true;
+      nextButton.disabled = false;
+      nextHint.hidden = true;
+      if (correct) {
+        practice.answered = true;
+        progressBar.value = cardIndex + 1;
+        reviewProgress.textContent = practiceProgress(cardIndex + 1);
+      }
     }
   });
 });
@@ -277,8 +283,10 @@ nextButton.addEventListener('click', () => {
     return;
   }
 
+  if (!practice.attempted) return;
   practice.index = cardIndex + 1;
   practice.answered = false;
+  practice.attempted = false;
   if (practice.index === practice.entries.length) finishPractice();
   else showCard(practice.index);
 });
@@ -286,6 +294,7 @@ nextButton.addEventListener('click', () => {
 practiceAgainButton.addEventListener('click', () => {
   practice.index = 0;
   practice.answered = false;
+  practice.attempted = false;
   showCard(0);
 });
 

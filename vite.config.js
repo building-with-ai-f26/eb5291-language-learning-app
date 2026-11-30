@@ -73,6 +73,9 @@ function lessonAudio(apiKey) {
 }
 
 export default defineConfig(({ command, mode }) => ({
+  build: {
+    rolldownOptions: { input: mode === 'pages' ? ['index.html'] : ['index.html', 'docs/index.html'] },
+  },
   plugins: command === 'serve'
     ? [lessonAudio(loadEnv(mode, process.cwd(), 'OPENROUTER_API_KEY').OPENROUTER_API_KEY?.trim())]
     : [],

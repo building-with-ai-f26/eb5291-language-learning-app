@@ -2,6 +2,17 @@ const audioOrigin = import.meta.env.VITE_LESSON_AUDIO_ORIGIN?.trim();
 export const hasLessonAudio = import.meta.env.DEV || Boolean(audioOrigin);
 
 export function createHearIt(cardId, text) {
+  const path = `/api/lesson-audio/${encodeURIComponent(cardId)}`;
+  return createAudioButton(text, audioOrigin ? new URL(path, audioOrigin).href : path, Boolean(audioOrigin));
+}
+
+export function createVocabularyHearIt(cardId, text) {
+  const base = new URL(import.meta.env.BASE_URL, document.baseURI);
+  const clip = `audio/vocabulary/es-ES-sharvard-v1/${encodeURIComponent(cardId)}.wav`;
+  return createAudioButton(text, new URL(clip, base).href);
+}
+
+function createAudioButton(text, source, crossOrigin = false) {
   const control = document.createElement('div');
   const button = document.createElement('button');
   button.type = 'button';
@@ -24,10 +35,9 @@ export function createHearIt(cardId, text) {
     status.textContent = 'Loading audio…';
     try {
       if (!audio) {
-        const path = `/api/lesson-audio/${encodeURIComponent(cardId)}`;
         audio = new Audio();
-        if (audioOrigin) audio.crossOrigin = 'anonymous';
-        audio.src = audioOrigin ? new URL(path, audioOrigin).href : path;
+        if (crossOrigin) audio.crossOrigin = 'anonymous';
+        audio.src = source;
       }
       audio.currentTime = 0;
       await audio.play();

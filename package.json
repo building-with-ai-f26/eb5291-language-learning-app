@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build:learner": "vite build --base=./ --mode pages",
-    "build": "vite build"
+    "build": "vite build --base=./ && node -e \"const fs = require('node:fs'); fs.cpSync('docs', 'dist/product', { recursive: true }); fs.renameSync('dist/docs/index.html', 'dist/product/index.html')\""
   },
   "devDependencies": {
     "vite": "^8.0.0"
