@@ -11,6 +11,30 @@ const apiHost = import.meta.env.VITE_POSTHOG_API_HOST?.trim();
 const replayAvailable = surface === 'learner_app'
   && (import.meta.env.DEV || import.meta.env.VITE_POSTHOG_REPLAY_TEST === 'true');
 const eventKeys = new Set(['token', 'distinct_id', '$device_id', '$session_id', '$window_id', '$process_person_profile']);
+// These selectors use app-defined values. Profile names appear only in text and inputs.
+const replayLayoutAttributes = new Set([
+  'class', 'id', 'lang', 'aria-disabled', 'aria-invalid', 'aria-pressed',
+  'data-course-target', 'data-next', 'data-result', 'data-role',
+]);
+// Only these app-owned controls and curriculum fields may show readable text in replay.
+const replayPublicText = [
+  '.app-brand', '#welcome-title', '#welcome-screen .description', '.welcome-storage',
+  '.sign-in-divider', '.sign-in-word-pair p', '#create-local-profile',
+  '#username-title label', '#username-error', '#username-form button', '.welcome-example :is(p, dt, dd)',
+  '#learning-title', '#continue-course', '[data-leave-profile]', '[data-google-auth] > button',
+  '.site-sidebar :is(h2, button, a)', '.saved-courses :is(h2, p)', '#try-languages :is(h2, p)',
+  '.learning-progress :is(h2, dt, dd)', '#path-title', '.path > h2', '.course-rows button',
+  '#topic-practice :is(h2, h3, h4, li, button)', '#topic-locked',
+  '#vocabulary :is(h2, button)', '#vocabulary-word', '#vocabulary-meaning', '#vocabulary-example p',
+  '#review-progress', '#answer-feedback', '#practice-summary-title', '#practice-summary-progress',
+  '#review-score', '#review-outcome',
+  '#sentence-lesson :is(h2, h3, button, legend, summary)', '#sentence-progress', '#sentence-feedback', '#sentence-rule',
+  '#grammar-guide :is(h2, button)', '#grammar-rules', '#tutorial-locked',
+  '#best-friend-lesson :is(h2, h3, button)', '#best-friend-examples', '#best-friend-feedback',
+  '#grammar-tutorial :is(h2, h3, button, legend)', '#tutorial-progress', '#tutorial-comparison', '#tutorial-feedback',
+  '.analytics-panel summary', '.analytics-panel button', '.analytics-panel details > p',
+  '.analytics-panel [data-replay] > p', '[data-recording-state]',
+].join(', ');
 let consent;
 let sdk;
 let loading;
@@ -28,7 +52,7 @@ panel.innerHTML = `
       <button type="button" data-decline>Decline analytics</button>
     </div>
     <div data-replay hidden>
-      <p>Session recording is optional and off by default. If you start it, PostHog records how you use this page with all page text and inputs masked. You can stop at any time.</p>
+      <p>Session recording is optional and off by default. Public lessons and controls are visible in replay. Profile names, inputs, and other private text are masked. You can stop at any time.</p>
       <div class="analytics-actions">
         <button type="button" data-start-replay>Allow and start masked recording</button>
       </div>
@@ -96,6 +120,43 @@ function filterEvent(event) {
   return { event: event.event, uuid: event.uuid, timestamp: event.timestamp, properties: { ...safe, ...properties } };
 }
 
+function maskReplayAttribute(name, value, element) {
+  if (replayLayoutAttributes.has(name)) return value;
+  if (element instanceof HTMLLinkElement && element.rel === 'stylesheet') {
+    const stylesheet = new URL(element.href);
+    const assets = new URL('./assets/', window.location.href);
+    if (stylesheet.origin === assets.origin && stylesheet.pathname.startsWith(assets.pathname)
+        && stylesheet.pathname.endsWith('.css') && !stylesheet.search && !stylesheet.hash
+        && ['_cssText', 'href', 'rel'].includes(name)) {
+      return value;
+    }
+  }
+  return '*'.repeat(value.length);
+}
+
+function maskReplayText(text, element) {
+  if (element?.closest('#continue-local-profile') && text.startsWith('Continue as ')) {
+    return `Continue as ${text.slice('Continue as '.length).replace(/\S/g, '*')}`;
+  }
+  if (!element?.closest('input, textarea, select, [contenteditable], #learning-username, #path-username, #continue-local-profile')
+      && element?.closest(replayPublicText)) {
+    return text;
+  }
+  return text.replace(/\S/g, '*');
+}
+
+function maskReplayMetadataUrl(request) {
+  // The SDK also calls this hook with only a URL when building replay metadata.
+  if (!request || !Object.hasOwn(request, 'name') || Object.keys(request).length !== 1
+      || typeof request.name !== 'string') return undefined;
+  const url = URL.parse(request.name);
+  if (!url || url.origin !== window.location.origin) return undefined;
+
+  const path = url.pathname.replace(/index\.html$/, '');
+  if (path !== '/' && path !== '/eb5291-language-learning-app/') return undefined;
+  return { name: new URL(path, window.location.origin).href };
+}
+
 function enableAnalytics() {
   if (!token || !apiHost || consent !== 'allowed') return;
   if (loading || sdk) return;
@@ -129,13 +190,15 @@ function enableAnalytics() {
       session_recording: {
         maskAllInputs: true,
         maskTextSelector: '*',
-        maskAllElementAttributes: true,
+        maskTextFn: maskReplayText,
+        maskAllElementAttributes: false,
+        maskAttributeFn: maskReplayAttribute,
         recordHeaders: false,
         recordBody: false,
         recordCrossOriginIframes: false,
         recordCanvas: false,
         captureJsonLd: false,
-        maskCapturedNetworkRequestFn: () => undefined,
+        maskCapturedNetworkRequestFn: maskReplayMetadataUrl,
       },
       before_send: filterEvent,
     });
