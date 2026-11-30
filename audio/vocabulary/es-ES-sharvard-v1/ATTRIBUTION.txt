@@ -1,0 +1,20 @@
+Word of Mouth · Spain Spanish vocabulary audio
+Synthetic clips generated with Piper 1.8.0, es_ES-sharvard-medium,
+speaker 1 (F), voice revision cf910fb. Only the generated clips ship.
+
+Voice model card:
+https://huggingface.co/rhasspy/piper-voices/blob/cf910fb/es/es_ES/sharvard/medium/MODEL_CARD
+
+Sharvard_IJA by Vincent Aubanel, Maria Luisa Garcia Lecumberri, and Martin Cooke.
+Dataset: https://datashare.ed.ac.uk/handle/10283/574
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+Base voice: Hi-Fi TTS, reader 92, Cori Samuel. Hi-Fi Multi-Speaker English TTS
+dataset by Evelina Bakhturina, Vitaly Lavrukhin, Boris Ginsburg, and Yang Zhang.
+Dataset: https://www.openslr.org/109/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The vocabulary clips were synthesized from Word of Mouth lesson text with
+the trained voice. They are not excerpts from the credited recordings.
