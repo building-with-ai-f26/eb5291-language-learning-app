@@ -18,7 +18,7 @@
         <div class="welcome-entry sign-in-entry">
           <p class="app-brand"><span aria-hidden="true">🌐</span></p>
           <h1 id="welcome-title" tabindex="-1">Word of Mouth</h1>
-          <p class="description">Learn Spanish words and see how they fit together.</p>
+          <p class="description">Learn Spanish and Korean, from your first words to full sentences.</p>
           <div class="sign-in-actions">
             <div data-google-auth hidden></div>
             <div class="sign-in-divider" aria-hidden="true">or</div>
@@ -73,7 +73,7 @@
             <h2>Saved languages</h2>
             <button type="button" data-open-spanish>Spanish</button>
             <a href="#saved-german">German</a>
-            <a href="#saved-korean">Korean</a>
+            <button type="button" data-open-korean>Korean</button>
             <a href="#try-languages">Try new languages</a>
           </nav>
           <div class="learning-feed">
@@ -87,7 +87,8 @@
                 <div><h2>German <span lang="de">Deutsch</span></h2><p>Lessons coming soon</p></div>
               </li>
               <li id="saved-korean">
-                <div><h2>Korean <span lang="ko">한국어</span></h2><p>Lessons coming soon</p></div>
+                <div><h2>Korean <span lang="ko">한국어</span></h2><p>Hangul, everyday sentences, and grammar</p></div>
+                <button class="vocabulary-button onboarding-action" id="continue-korean" type="button" data-open-korean>Start Korean</button>
               </li>
             </ul>
             <section id="try-languages" aria-labelledby="try-languages-title">
@@ -100,9 +101,25 @@
             <dl>
               <div><dt>Spanish</dt><dd id="course-progress"></dd></div>
               <div><dt>German</dt><dd>Coming soon</dd></div>
-              <div><dt>Korean</dt><dd>Coming soon</dd></div>
+              <div><dt>Korean</dt><dd id="korean-progress"></dd></div>
             </dl>
           </aside>
+        </div>
+      </section>
+
+      <section class="course-site" id="korean-course" aria-label="Korean course" hidden>
+        <header class="learning-header course-header">
+          <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
+        </header>
+        <div class="course-columns">
+          <nav class="site-sidebar" aria-label="Korean course">
+            <button type="button" id="back-from-korean">← My learning</button>
+            <h2>Korean</h2>
+            <button type="button" id="korean-learning-path">Your learning path</button>
+            <div id="korean-level-nav"></div>
+          </nav>
+          <div class="course-feed" id="korean-feed"></div>
+          <aside id="korean-lesson-progress" class="course-progress-panel" aria-label="Korean course progress"></aside>
         </div>
       </section>
 
@@ -316,6 +333,7 @@
               </div>
             </section>
           </div>
+          <aside id="spanish-lesson-progress" class="course-progress-panel" aria-label="Spanish course progress"></aside>
         </div>
       </section>
     </main>

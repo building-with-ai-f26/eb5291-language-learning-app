@@ -1391,3 +1391,610 @@ button:focus-visible {
     gap: 1.25rem;
   }
 }
+
+#korean-level-nav {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.korean-nav-level-heading,
+.korean-nav-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+#korean-level-nav .korean-level-toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  padding: 0;
+}
+
+.korean-level-toggle::before {
+  content: '';
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.korean-level-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.korean-level-items {
+  margin: 0.2rem 0 0.4rem 0.65rem;
+  padding: 0 0 0 0.35rem;
+  border-inline-start: 1px solid var(--divider);
+  list-style: none;
+}
+
+#korean-level-nav :is(.korean-sidebar-lesson, .korean-sidebar-practice, .korean-sidebar-quiz) {
+  padding-inline: 0.45rem;
+  font-size: 0.86rem;
+}
+
+#korean-level-nav .korean-sidebar-practice {
+  color: var(--muted);
+}
+
+@media (min-width: 39.01rem) {
+  #korean-course .site-sidebar {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+#korean-course .site-sidebar [aria-current="page"] {
+  background: var(--mint);
+  font-weight: var(--button-weight);
+}
+
+#korean-feed {
+  max-width: var(--study-width);
+}
+
+.korean-title-script {
+  color: var(--muted);
+  font-size: 0.68em;
+  white-space: nowrap;
+}
+
+.korean-lesson-list {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 1.5rem;
+  margin-block: 1.25rem;
+}
+
+.korean-lesson-list button {
+  border: 1px solid var(--divider);
+  border-radius: var(--controls-radius);
+}
+
+.korean-lesson-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.korean-lesson-row .course-action {
+  font-size: 0.8rem;
+}
+
+.korean-rule {
+  margin-block: 1.25rem;
+}
+
+.korean-examples {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+}
+
+.korean-example,
+.korean-question {
+  border: 1px solid var(--divider);
+  border-radius: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.korean-example p {
+  margin: 0 0 0.55rem;
+}
+
+.korean-example-phrase {
+  font-size: var(--study-phrase);
+  font-weight: var(--heading-weight);
+}
+
+.korean-example details {
+  margin-top: 0.75rem;
+}
+
+.korean-example summary {
+  cursor: pointer;
+  font-weight: var(--button-weight);
+}
+
+.korean-audio-status:empty,
+.korean-feedback:empty {
+  display: none;
+}
+
+.korean-audio-status:not(:empty) {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.korean-actions,
+.korean-tile-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.korean-tile-selection {
+  align-items: center;
+  min-block-size: 3.5rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--divider);
+  border-radius: var(--controls-radius);
+  background: var(--mint);
+}
+
+.korean-question {
+  margin-top: 1rem;
+}
+
+.korean-question h2 {
+  margin-top: 0.25rem;
+  font-size: var(--card-title);
+}
+
+.korean-question-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.korean-question .korean-actions {
+  margin-block: 0.75rem;
+}
+
+.korean-feedback {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--controls-radius);
+}
+
+.korean-feedback[data-result="correct"] {
+  background: var(--success-surface);
+  color: var(--success);
+}
+
+.korean-feedback[data-result="incorrect"] {
+  background: var(--error-surface);
+  color: var(--error);
+}
+
+#continue-korean,
+#korean-feed > .vocabulary-button:last-child,
+.korean-question > .vocabulary-button:last-child {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.korean-question > [hidden] {
+  display: none;
+}
+
+@media (max-width: 39rem) {
+  #korean-level-nav {
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .korean-nav-level:has(.korean-level-items:not([hidden])) {
+    grid-column: 1 / -1;
+  }
+}
+
+.hangul-guide,
+.korean-pattern-guide {
+  margin-block: 1.5rem 2rem;
+}
+
+.hangul-guide h2,
+.korean-pattern-guide h2,
+.korean-quiz-entry h2,
+#korean-feed > h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.45rem;
+}
+
+.hangul-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  margin-block: 1rem;
+}
+
+.hangul-group h3,
+.hangul-letter-detail h4 {
+  font-size: 1rem;
+  margin: 0 0 0.45rem;
+}
+
+.hangul-keys,
+.hangul-sound,
+.korean-pattern-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.hangul-keys button {
+  display: grid;
+  justify-items: center;
+  gap: 0.18rem;
+  font-size: 1.2rem;
+  min-width: 2.85rem;
+  padding: 0.3rem 0.45rem;
+}
+
+.hangul-key-romanization,
+.hangul-detail-romanization {
+  color: var(--muted);
+  font-weight: var(--button-weight);
+}
+
+.hangul-key-romanization {
+  font-size: 0.75rem;
+}
+
+.hangul-detail-romanization {
+  font-size: 1rem;
+}
+
+.hangul-keys button[aria-pressed="true"] {
+  background: var(--mint);
+  border-color: #0b6b5e;
+}
+
+.hangul-letter-detail,
+.korean-pattern,
+.korean-quiz-entry {
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: 0.75rem;
+}
+
+.hangul-letter-title {
+  margin: 0 0 0.25rem;
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+
+.hangul-sound .korean-audio-status,
+.korean-pattern-sample .korean-audio-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.hangul-strokes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  margin-block: 1rem;
+  list-style: none;
+  counter-reset: pen-stroke;
+}
+
+.hangul-stroke {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  background: var(--mint);
+  text-align: center;
+  font-size: 0.85rem;
+  counter-increment: pen-stroke;
+}
+
+.hangul-stroke::before {
+  content: counter(pen-stroke);
+  position: absolute;
+  top: 0.4rem;
+  left: 0.5rem;
+  font-weight: var(--button-weight);
+}
+
+.hangul-stroke canvas {
+  width: min(100%, 5rem);
+  height: auto;
+}
+
+.korean-pattern + .korean-pattern {
+  margin-top: 0.45rem;
+}
+
+.korean-pattern summary {
+  cursor: pointer;
+}
+
+.korean-pattern summary strong {
+  display: inline-block;
+  margin-inline: 0.2rem 0.6rem;
+  color: #0b6b5e;
+}
+
+.korean-pattern-sample {
+  gap: 0.35rem 0.75rem;
+}
+
+.korean-quiz-entry {
+  margin-top: 1.5rem;
+}
+
+.korean-quiz-entry h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 32rem) {
+  .hangul-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.korean-level-vocabulary {
+  margin-bottom: 0;
+}
+
+.korean-level-vocabulary > div {
+  display: grid;
+  grid-template-columns: minmax(4rem, 1fr) minmax(5rem, 2fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--divider);
+}
+
+.korean-level-vocabulary dt {
+  font-weight: var(--button-weight);
+  overflow-wrap: anywhere;
+}
+
+.korean-level-vocabulary dd {
+  margin: 0;
+}
+
+.korean-level-vocabulary .korean-audio-status {
+  grid-column: 1 / -1;
+}
+
+.korean-nav-lesson,
+.korean-lesson-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+#korean-level-nav .korean-sidebar-test {
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding-inline: 0.4rem;
+}
+
+#korean-level-nav .korean-nav-lesson .korean-sidebar-practice {
+  padding-inline: 0.25rem;
+}
+
+/* Course-wide progress panel */
+.course-progress-panel {
+  align-self: start;
+  min-width: 0;
+  border: 1px solid var(--divider);
+  border-radius: 1rem;
+  background: #f8fbfa;
+}
+
+.course-progress-summary {
+  position: relative;
+  padding: 1.05rem 1.2rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.course-progress-summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-progress-summary::after {
+  position: absolute;
+  inset: 1.4rem 1.4rem auto auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.course-progress-disclosure[open] .course-progress-summary::after {
+  transform: rotate(225deg);
+}
+
+.course-progress-summary h2 {
+  margin: 0 1.25rem 0 0;
+  font-size: 1.2rem;
+}
+
+.course-progress-score {
+  display: block;
+  margin: 0.2rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-progress-summary progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  accent-color: #08796b;
+}
+
+.course-progress-scroll {
+  overflow: auto;
+  max-height: min(65vh, 36rem);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border-top: 1px solid var(--divider);
+}
+
+.course-progress-level {
+  padding: 0.9rem 1rem;
+}
+
+.course-progress-level + .course-progress-level {
+  border-top: 1px solid #cbdad6;
+}
+
+.course-progress-level h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.course-progress-track {
+  position: relative;
+}
+
+.course-progress-track canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 44px;
+  pointer-events: none;
+}
+
+.course-progress-lessons {
+  margin: 0;
+  padding: 0 0 0 49px;
+  list-style: none;
+}
+
+.course-progress-lessons li {
+  display: grid;
+  align-content: center;
+  height: 62px;
+}
+
+.course-progress-lessons li > span {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.course-progress-lessons li > span:empty {
+  display: none;
+}
+
+:is(.course-progress-level-link, .course-progress-lesson-link, .course-progress-quiz) {
+  justify-self: start;
+  border: 0;
+  border-radius: 0.3rem;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--button-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.course-progress-lesson-link {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.course-progress-lesson-link:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.course-progress-quiz {
+  display: block;
+  margin: 0.35rem 0 0.15rem 49px;
+  color: #08796b;
+  font-size: 0.8rem;
+}
+
+.course-progress-panel button:enabled:hover {
+  text-decoration: underline;
+}
+
+.course-progress-panel [aria-current] {
+  color: #08796b;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 61rem) {
+  .course-columns:has(> .course-progress-panel) {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) clamp(16rem, 24vw, 21rem);
+  }
+
+  .course-progress-panel {
+    position: sticky;
+    top: 1rem;
+    margin: 1rem 1rem 1rem 0;
+  }
+
+  .course-progress-scroll {
+    max-height: calc(100dvh - 12rem);
+  }
+}
+
+@media (max-width: 60.999rem) {
+  .course-columns:has(> .course-progress-panel) > .course-progress-panel {
+    grid-row: 2;
+  }
+
+  .course-columns:has(> .course-progress-panel) > .course-feed {
+    grid-row: 3;
+  }
+}
+
+@media (min-width: 39.01rem) and (max-width: 60.999rem) {
+  .course-columns:has(> .course-progress-panel) > .site-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .course-columns:has(> .course-progress-panel) > .course-progress-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .course-columns:has(> .course-progress-panel) > .course-feed {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 32rem) {
+  .korean-lesson-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .korean-lesson-row > .course-resource {
+    grid-column: 1 / -1;
+  }
+}

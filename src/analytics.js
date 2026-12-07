@@ -21,7 +21,7 @@ const replayPublicText = [
   '.app-brand', '#welcome-title', '#welcome-screen .description', '.welcome-storage',
   '.sign-in-divider', '.sign-in-word-pair p', '#create-local-profile',
   '#username-title label', '#username-error', '#username-form button', '.welcome-example :is(p, dt, dd)',
-  '#learning-title', '#continue-course', '[data-leave-profile]', '[data-google-auth] > button',
+  '#learning-title', '#continue-course', '#continue-korean', '[data-leave-profile]', '[data-google-auth] > button',
   '.site-sidebar :is(h2, button, a)', '.saved-courses :is(h2, p)', '#try-languages :is(h2, p)',
   '.learning-progress :is(h2, dt, dd)', '#path-title', '.path > h2', '.course-rows button',
   '#topic-practice :is(h2, h3, h4, li, button)', '#topic-locked',
@@ -32,6 +32,7 @@ const replayPublicText = [
   '#grammar-guide :is(h2, button)', '#grammar-rules', '#tutorial-locked',
   '#best-friend-lesson :is(h2, h3, button)', '#best-friend-examples', '#best-friend-feedback',
   '#grammar-tutorial :is(h2, h3, button, legend)', '#tutorial-progress', '#tutorial-comparison', '#tutorial-feedback',
+  '#korean-feed :is(h1, h2, h3, h4, p, button, summary, strong, .hangul-stroke)',
   '.analytics-panel summary', '.analytics-panel button', '.analytics-panel details > p',
   '.analytics-panel [data-replay] > p', '[data-recording-state]',
 ].join(', ');
@@ -90,8 +91,11 @@ function saveConsent(choice) {
   }
 }
 
+const learnerScreens = ['#learning-home', '#spanish-course', '#korean-course']
+  .map((selector) => document.querySelector(selector)).filter(Boolean);
+
 function learningProfileActive() {
-  return Boolean(document.querySelector('#learning-home:not([hidden]), #spanish-course:not([hidden])'));
+  return learnerScreens.some((screen) => !screen.hidden);
 }
 
 function updateReplayControls() {
@@ -105,8 +109,8 @@ function updateReplayControls() {
 
 if (replayAvailable) {
   const observer = new MutationObserver(updateReplayControls);
-  for (const selector of ['#learning-home', '#spanish-course']) {
-    observer.observe(document.querySelector(selector), { attributes: true, attributeFilter: ['hidden'] });
+  for (const screen of learnerScreens) {
+    observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] });
   }
 }
 
