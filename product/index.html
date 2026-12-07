@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFFCFA">
   <title>Word of Mouth · Product Page</title>
-  <style>:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--page:#fffcfa;--surface:#fff;--ink:#242222;--muted:#625d5b;--divider:#ded9d6;--accent:#29ccb4;--accent-deep:#106b69;--mint:#e5f7f5}*{box-sizing:border-box}body{background:var(--page);color:var(--ink);margin:0;font:1rem/1.65 Inter,Avenir Next,system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,6vw,3.5rem)}header{margin-bottom:2rem}h1,h2,h3{margin:0;line-height:1.2}h1{letter-spacing:-.035em;font-size:clamp(2.5rem,8vw,4rem);font-weight:650}h2{font-size:1.5rem;font-weight:650}h3{margin-top:1.25rem;font-size:1.05rem}p,ol,ul{margin:.6rem 0 0}.course,figcaption{color:var(--muted)}.course{margin:0 0 .5rem}.tagline{max-width:42ch;font-size:1.2rem}.links{flex-wrap:wrap;gap:.75rem;margin-top:1rem;display:flex}a{color:var(--accent-deep);text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}.button{background:var(--accent);color:var(--ink);border-radius:.55rem;padding:.55rem .9rem;font-weight:650;text-decoration:none;display:inline-block}.repository{align-self:center}section{border:1px solid var(--divider);background:var(--surface);border-radius:.8rem;margin-bottom:1rem;padding:clamp(1rem,4vw,1.75rem)}.flow{background:var(--mint);border-radius:.6rem;padding:.8rem 1rem .8rem 2.4rem}li+li{margin-top:.3rem}figure{margin:1.25rem 0 0}img{border:1px solid var(--divider);border-radius:.6rem;width:100%;height:auto;display:block}figcaption{margin-top:.4rem;font-size:.9rem}code{overflow-wrap:anywhere}</style>
+  <style>:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--page:#fffcfa;--surface:#fff;--ink:#242222;--muted:#625d5b;--divider:#ded9d6;--accent:#29ccb4;--accent-deep:#106b69;--mint:#e5f7f5}*{box-sizing:border-box}body{background:var(--page);color:var(--ink);margin:0;font:1rem/1.65 Inter,Avenir Next,system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,6vw,3.5rem)}header{margin-bottom:2rem}h1,h2,h3{margin:0;line-height:1.2}h1{letter-spacing:-.035em;font-size:clamp(2.5rem,8vw,4rem);font-weight:650}h2{font-size:1.5rem;font-weight:650}h3{margin-top:1.25rem;font-size:1.05rem}p,ol,ul{margin:.6rem 0 0}.course,figcaption{color:var(--muted)}.course{margin:0 0 .5rem}.tagline{max-width:42ch;font-size:1.2rem}.links{flex-wrap:wrap;gap:.75rem;margin-top:1rem;display:flex}a{color:var(--accent-deep);text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}.button{background:var(--accent);color:var(--ink);border-radius:.55rem;padding:.55rem .9rem;font-weight:650;text-decoration:none;display:inline-block}.repository{align-self:center}section{border:1px solid var(--divider);background:var(--surface);border-radius:.8rem;margin-bottom:1rem;padding:clamp(1rem,4vw,1.75rem)}.flow{background:var(--mint);border-radius:.6rem;padding:.8rem 1rem .8rem 2.4rem}li+li{margin-top:.3rem}figure{margin:1.25rem 0 0}.demo-player{aspect-ratio:16/9;background:var(--ink);border-radius:.6rem;width:100%;margin-top:.75rem;display:block}img{border:1px solid var(--divider);border-radius:.6rem;width:100%;height:auto;display:block}figcaption{margin-top:.4rem;font-size:.9rem}code{overflow-wrap:anywhere}</style>
   <script type="module" crossorigin src="../assets/analytics-BEHtjp9b.js"></script>
   <link rel="stylesheet" crossorigin href="../assets/analytics-DGu4AKwk.css">
 </head>
@@ -29,7 +29,12 @@
 
     <section aria-labelledby="demo">
       <h2 id="demo">Demo</h2>
-      <!-- Add the two-minute demo video link here once it is ready to share. -->
+      <h3 id="build-5-video">Watch the Build 5 demo</h3>
+      <p>A two-minute walkthrough of the local redesign preview, with narration and captions.</p>
+      <video class="demo-player" controls playsinline preload="metadata" aria-labelledby="build-5-video">
+        <source  src="./word-of-mouth-build-5-demo.mp4" type="video/mp4">
+      </video>
+      <p><a href="./word-of-mouth-build-5-demo.mp4">Open the Build 5 demo MP4 directly</a></p>
       <p>Tap the speaker on a word card to hear how it’s pronounced.</p>
       <div class="links">
         <a class="button" data-analytics-event="try_app_clicked" href="https://building-with-ai-f26.github.io/eb5291-language-learning-app/">Try the app</a>
@@ -88,7 +93,7 @@
       <p><strong>What we learned.</strong> The course overview needs to show the next lesson in context. A live pageview or speaker event can confirm that an opted-in learner reached the app and used the audio. Whether they completed the lesson or understood its explanation requires a separate observation.</p>
       <p><strong>Release checks.</strong> A pattern scan found no matches for common private key formats in 257 blobs reachable from the local Git refs, six compiled browser files, or six browser files downloaded from the live learner app and Product Page. The prior <a href="https://github.com/building-with-ai-f26/eb5291-language-learning-app/actions/runs/46459803908">Pages build and deployment checked</a> reported success.</p>
       <p><strong>Operations and cost.</strong> The existing Worker uses a free model with no paid fallback. The replacement OpenRouter key’s previously reported cap was $0. The cap is separate from actual spending. Build 5 agent spend, hosting and runtime charges, hours, and cumulative spend are pending reconciliation.</p>
-      <p><strong>Evidence pending.</strong> The independent live walkthrough and matching PostHog evidence, a timed rollback, and the two-minute demo video are required to close Build 5.</p>
+      <p><strong>Evidence pending.</strong> The independent live walkthrough and matching PostHog evidence, and a timed rollback, are still pending.</p>
     </section>
   </main>
   <footer data-analytics-surface="product_page"></footer>
