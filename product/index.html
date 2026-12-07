@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#FFFCFA">
   <title>Word of Mouth · Product Page</title>
   <style>:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--page:#fffcfa;--surface:#fff;--ink:#242222;--muted:#625d5b;--divider:#ded9d6;--accent:#29ccb4;--accent-deep:#106b69;--mint:#e5f7f5}*{box-sizing:border-box}body{background:var(--page);color:var(--ink);margin:0;font:1rem/1.65 Inter,Avenir Next,system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,6vw,3.5rem)}header{margin-bottom:2rem}h1,h2,h3{margin:0;line-height:1.2}h1{letter-spacing:-.035em;font-size:clamp(2.5rem,8vw,4rem);font-weight:650}h2{font-size:1.5rem;font-weight:650}h3{margin-top:1.25rem;font-size:1.05rem}p,ol,ul{margin:.6rem 0 0}.course,figcaption{color:var(--muted)}.course{margin:0 0 .5rem}.tagline{max-width:42ch;font-size:1.2rem}.links{flex-wrap:wrap;gap:.75rem;margin-top:1rem;display:flex}a{color:var(--accent-deep);text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}.button{background:var(--accent);color:var(--ink);border-radius:.55rem;padding:.55rem .9rem;font-weight:650;text-decoration:none;display:inline-block}.repository{align-self:center}section{border:1px solid var(--divider);background:var(--surface);border-radius:.8rem;margin-bottom:1rem;padding:clamp(1rem,4vw,1.75rem)}.flow{background:var(--mint);border-radius:.6rem;padding:.8rem 1rem .8rem 2.4rem}li+li{margin-top:.3rem}figure{margin:1.25rem 0 0}img{border:1px solid var(--divider);border-radius:.6rem;width:100%;height:auto;display:block}figcaption{margin-top:.4rem;font-size:.9rem}code{overflow-wrap:anywhere}</style>
-  <script type="module" crossorigin src="../assets/analytics-C7jZO8hI.js"></script>
+  <script type="module" crossorigin src="../assets/analytics-BEHtjp9b.js"></script>
   <link rel="stylesheet" crossorigin href="../assets/analytics-DGu4AKwk.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <header>
       <p class="course">NYU Stern · Building with AI · Fall 2026</p>
       <h1><span aria-hidden="true">🌐</span> Word of Mouth</h1>
-      <p class="tagline">A multilingual learning app for beginners who want to understand how words fit together. Start with Spanish.</p>
+      <p class="tagline">Learn Spanish, German, or Korean by practicing how words fit together and checking what you can use on your own.</p>
     </header>
 
     <section aria-labelledby="workflow">
@@ -29,6 +29,7 @@
 
     <section aria-labelledby="demo">
       <h2 id="demo">Demo</h2>
+      <!-- Add the two-minute demo video link here once it is ready to share. -->
       <p>Tap the speaker on a word card to hear how it’s pronounced.</p>
       <div class="links">
         <a class="button" data-analytics-event="try_app_clicked" href="https://building-with-ai-f26.github.io/eb5291-language-learning-app/">Try the app</a>
@@ -41,24 +42,24 @@
     </section>
 
     <section aria-labelledby="prd">
-      <h2 id="prd">Living PRD v4</h2>
-      <p>Word of Mouth is a multilingual learning app. Spanish is the first language we’re testing.</p>
+      <h2 id="prd">Living PRD v5</h2>
+      <p>Word of Mouth is for beginners who want to make their first sentences in Spanish, German, or Korean. The Build 5 release has six levels and 35 lessons per language.</p>
       <h3>Before</h3>
       <p>A beginner can recognize words on flashcards but may still guess where those words go in a sentence or why an answer is correct.</p>
       <h3>After</h3>
-      <p>In one session, the learner practices familiar words, taps the speaker to hear Spain Spanish pronunciation, checks their recall, builds a sentence with tiles, and reads a short explanation they can apply to the next example. Practice asks for an answer before advancing and lets the learner move on after either a correct or incorrect guess.</p>
-      <h3>Biggest risk and how we’re testing it</h3>
-      <p>A learner might pass the vocabulary review or assemble a sentence by trial and error without understanding the word order. We’ve checked that the review unlock and replay behave correctly. To test understanding, the planned classmate phone session will ask a beginner to explain one word-order choice in their own words and apply it to a second sentence.</p>
+      <p>Choose a language, open the recommended lesson, and study a short explanation with worked examples. Try a randomized 20-question practice set, then answer at least four of five questions on the lesson test to mark it complete. The course overview highlights the next lesson and shows level goals and quiz progress. The original Spanish vocabulary and sentence-building workflow remains available through Extra practice.</p>
+      <h3>What we’re testing</h3>
+      <p>We want a beginner to complete the core workflow without coaching and apply the explanation to a new example. The live check starts from the Product Page and uses an independent learner on a phone or in a fresh browser. With their consent, PostHog can verify the app visit and a speaker interaction. The final score and the follow-up example come from observing the session.</p>
       <h3>How it runs</h3>
-      <p>GitHub Pages serves the static Vite learner app. The browser loads the lesson data, runs the vocabulary and sentence exercises, scores the review, and displays the prepared feedback. Guest profiles and the Level 2 unlock stay in browser storage. Google sign-in is optional and there is no progress sync or application database. Clearing site data or switching browsers or devices can reset local progress.</p>
-      <p>Vocabulary playback uses bundled, versioned Spain Spanish clips generated with Piper. Sentence pronunciation keeps its existing Cloudflare Worker. The Worker rate-limits requests, accepts known lesson IDs, and uses the free Fish Audio model with a server-side key and no paid fallback.</p>
+      <p>GitHub Pages serves the static Vite app. The browser loads lessons, scores answers, and shows feedback. Guest progress stays in the same browser. Learners who choose Google sign-in can sync completion milestones through Supabase. Account progress is isolated by user and can retry after a network error.</p>
+      <p>Everyday Spanish vocabulary uses bundled Piper clips. The existing Cloudflare Worker handles supported Spanish sentence audio, accepts known lesson IDs, and rate-limits requests. Its OpenRouter key stays server-side, and its configured model has no paid fallback. German and Korean lesson audio uses the browser’s speech voices when available.</p>
       <h3>Analytics and privacy</h3>
-      <p>Learner analytics are opt-in and send a pageview and speaker click without usernames or answers as event properties. Session replay is off by default and requires separate consent. Public lesson content remains readable, while guest names, account details, and typed input are masked.</p>
+      <p>Learner analytics are opt-in. The app records pageviews and supported speaker clicks without usernames or answers as event properties. Optional session replay requires separate consent, and guest names, account details, and typed input are masked. Test scores are checked in the app.</p>
       <h3>Non-goals</h3>
       <ul>
-        <li>Full German or Korean courses.</li>
-        <li>Cloud progress storage or sync.</li>
-        <li>Open-ended AI tutoring.</li>
+        <li>Open-ended AI tutoring or grading free-form writing.</li>
+        <li>Assessing spoken fluency or scoring a learner’s pronunciation.</li>
+        <li>Claiming mastery from completion counts alone.</li>
       </ul>
     </section>
 
@@ -81,8 +82,13 @@
       <h3>Build 4 · Vocabulary practice</h3>
       <p><strong>Accidental skips · verified locally.</strong> Before the fix, clicking Next card advanced from <em>agua</em> to <em>café</em> without an answer. After the fix, Chrome showed the choose-an-answer hint and disabled Next on each new card. Reveal meaning left Next disabled. A correct or incorrect guess enabled it, and the scored review still advanced after an answer. The production build passed.</p>
       <p><strong>Spain Spanish pronunciation · approved comparison and local integration.</strong> Emma listened to the current app clips and the Piper candidates side by side for <em>pan</em>, <em>agua</em>, <em>gracias</em>, and <em>cena</em>, then approved Piper 1.8.0 with <code>es_ES-sharvard-medium</code>, speaker 1, at voice revision <code>cf910fb</code>. The local build includes a versioned clip for each of the 100 vocabulary IDs and ships the Sharvard and Hi-Fi TTS credits alongside the clips. Chrome decoded all 100 clips, and the built app played <em>agua</em>, <em>pan</em>, and <em>gracias</em> to completion through Everyday words. <em>Cena</em> decoded successfully and belongs to Level 3, which the current learning path does not expose. Sentence pronunciation uses its existing audio path and cache.</p>
-      <h3>Proposed Product Page deployment</h3>
-      <p>Keep GitHub Pages on <code>gh-pages</code> with the learner build and vocabulary assets at its root. A production build stages this Product Page at <code>product/index.html</code>. Include both outputs when publishing so <code>/product/</code> survives cleanup of old build files.</p>
+      <h3>Build 5 · Deploy and demo</h3>
+      <p><strong>What shipped.</strong> Spanish, German, and Korean each have a 35-lesson curriculum. The course overview shows the current level inline, the next lesson, and actual progress. Optional Google sign-in adds Supabase-backed progress syncing. The learner app and Product Page are published together on GitHub Pages.</p>
+      <p><strong>What we verified.</strong> The build and eight automated tests passed. Chromium checks covered all three courses, a five-question test, progress after reload, and a 20-question practice set. A separate test with a simulated Supabase connection checked account isolation, a retry after a failed sync, and restoration of progress in another browser context.</p>
+      <p><strong>What we learned.</strong> The course overview needs to show the next lesson in context. A live pageview or speaker event can confirm that an opted-in learner reached the app and used the audio. Whether they completed the lesson or understood its explanation requires a separate observation.</p>
+      <p><strong>Release checks.</strong> A pattern scan found no matches for common private key formats in 257 blobs reachable from the local Git refs, six compiled browser files, or six browser files downloaded from the live learner app and Product Page. The prior <a href="https://github.com/building-with-ai-f26/eb5291-language-learning-app/actions/runs/46459803908">Pages build and deployment checked</a> reported success.</p>
+      <p><strong>Operations and cost.</strong> The existing Worker uses a free model with no paid fallback. The replacement OpenRouter key’s previously reported cap was $0. The cap is separate from actual spending. Build 5 agent spend, hosting and runtime charges, hours, and cumulative spend are pending reconciliation.</p>
+      <p><strong>Evidence pending.</strong> The independent live walkthrough and matching PostHog evidence, a timed rollback, and the two-minute demo video are required to close Build 5.</p>
     </section>
   </main>
   <footer data-analytics-surface="product_page"></footer>
