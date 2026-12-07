@@ -237,6 +237,16 @@ button:focus-visible {
   font-weight: 650;
 }
 
+.brand-home {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
 .welcome-entry .app-brand {
   margin-bottom: clamp(1.5rem, 4vw, 3rem);
 }
@@ -1132,28 +1142,34 @@ button:focus-visible {
   padding: 1rem;
 }
 
-.saved-courses li:has(#continue-course) {
+.saved-courses li:has(.course-continue:enabled) {
   position: relative;
+}
+
+.saved-courses li:first-child {
   border-radius: 0.7rem 0.7rem 0 0;
 }
 
-.saved-courses li:has(#continue-course):is(:hover, :focus-within) {
+.saved-courses li:has(.course-continue:enabled):is(:hover, :focus-within) {
   background: var(--mint);
 }
 
-#continue-course.vocabulary-button {
+.saved-courses .course-continue {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 94%, var(--ink)));
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
-#continue-course::before {
+.course-continue:enabled::before {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-#continue-course::after {
+.course-continue::after {
   content: "→" / "";
 }
 
@@ -1392,26 +1408,26 @@ button:focus-visible {
   }
 }
 
-#korean-level-nav {
+.curriculum-nav {
   display: grid;
   gap: 0.25rem;
 }
 
-.korean-nav-level-heading,
-.korean-nav-lesson {
+.curriculum-nav-level-heading,
+.curriculum-nav-lesson {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
 }
 
-#korean-level-nav .korean-level-toggle {
+.curriculum-nav .curriculum-level-toggle {
   display: grid;
   place-items: center;
   inline-size: 2.5rem;
   padding: 0;
 }
 
-.korean-level-toggle::before {
+.curriculum-level-toggle::before {
   content: '';
   inline-size: 0.45rem;
   block-size: 0.45rem;
@@ -1420,28 +1436,28 @@ button:focus-visible {
   transform: rotate(-45deg);
 }
 
-.korean-level-toggle[aria-expanded="true"]::before {
+.curriculum-level-toggle[aria-expanded="true"]::before {
   transform: rotate(45deg);
 }
 
-.korean-level-items {
+.curriculum-level-items {
   margin: 0.2rem 0 0.4rem 0.65rem;
   padding: 0 0 0 0.35rem;
   border-inline-start: 1px solid var(--divider);
   list-style: none;
 }
 
-#korean-level-nav :is(.korean-sidebar-lesson, .korean-sidebar-practice, .korean-sidebar-quiz) {
+.curriculum-nav :is(.curriculum-sidebar-lesson, .curriculum-sidebar-practice, .curriculum-sidebar-quiz) {
   padding-inline: 0.45rem;
   font-size: 0.86rem;
 }
 
-#korean-level-nav .korean-sidebar-practice {
+.curriculum-nav .curriculum-sidebar-practice {
   color: var(--muted);
 }
 
 @media (min-width: 39.01rem) {
-  #korean-course .site-sidebar {
+  :is(#german-course, #korean-course, #spanish-course) .site-sidebar {
     position: sticky;
     top: 1rem;
     align-self: start;
@@ -1450,97 +1466,97 @@ button:focus-visible {
   }
 }
 
-#korean-course .site-sidebar [aria-current="page"] {
+:is(#german-course, #korean-course, #spanish-course) .site-sidebar [aria-current="page"] {
   background: var(--mint);
   font-weight: var(--button-weight);
 }
 
-#korean-feed {
+.curriculum-feed {
   max-width: var(--study-width);
 }
 
-.korean-title-script {
+.curriculum-title-script {
   color: var(--muted);
   font-size: 0.68em;
   white-space: nowrap;
 }
 
-.korean-lesson-list {
+.curriculum-lesson-list {
   display: grid;
   gap: 0.65rem;
   padding-left: 1.5rem;
   margin-block: 1.25rem;
 }
 
-.korean-lesson-list button {
+.curriculum-lesson-list button {
   border: 1px solid var(--divider);
   border-radius: var(--controls-radius);
 }
 
-.korean-lesson-row {
+.curriculum-lesson-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
 }
 
-.korean-lesson-row .course-action {
+.curriculum-lesson-row .course-action {
   font-size: 0.8rem;
 }
 
-.korean-rule {
+.curriculum-rule {
   margin-block: 1.25rem;
 }
 
-.korean-examples {
+.curriculum-examples {
   display: grid;
   gap: 0.75rem;
   margin-block: 1.25rem;
 }
 
-.korean-example,
-.korean-question {
+.curriculum-example,
+.curriculum-question {
   border: 1px solid var(--divider);
   border-radius: 0.75rem;
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
-.korean-example p {
+.curriculum-example p {
   margin: 0 0 0.55rem;
 }
 
-.korean-example-phrase {
+.curriculum-example-phrase {
   font-size: var(--study-phrase);
   font-weight: var(--heading-weight);
 }
 
-.korean-example details {
+.curriculum-example details {
   margin-top: 0.75rem;
 }
 
-.korean-example summary {
+.curriculum-example summary {
   cursor: pointer;
   font-weight: var(--button-weight);
 }
 
-.korean-audio-status:empty,
-.korean-feedback:empty {
+.curriculum-audio-status:empty,
+.curriculum-feedback:empty {
   display: none;
 }
 
-.korean-audio-status:not(:empty) {
+.curriculum-audio-status:not(:empty) {
   margin-top: 0.5rem;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.korean-actions,
-.korean-tile-selection {
+.curriculum-actions,
+.curriculum-tile-selection {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.korean-tile-selection {
+.curriculum-tile-selection {
   align-items: center;
   min-block-size: 3.5rem;
   padding: 0.5rem;
@@ -1549,71 +1565,70 @@ button:focus-visible {
   background: var(--mint);
 }
 
-.korean-question {
+.curriculum-question {
   margin-top: 1rem;
 }
 
-.korean-question h2 {
+.curriculum-question h2 {
   margin-top: 0.25rem;
   font-size: var(--card-title);
 }
 
-.korean-question-count {
+.curriculum-question-count {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.korean-question .korean-actions {
+.curriculum-question .curriculum-actions {
   margin-block: 0.75rem;
 }
 
-.korean-feedback {
+.curriculum-feedback {
   padding: 0.65rem 0.85rem;
   border-radius: var(--controls-radius);
 }
 
-.korean-feedback[data-result="correct"] {
+.curriculum-feedback[data-result="correct"] {
   background: var(--success-surface);
   color: var(--success);
 }
 
-.korean-feedback[data-result="incorrect"] {
+.curriculum-feedback[data-result="incorrect"] {
   background: var(--error-surface);
   color: var(--error);
 }
 
-#continue-korean,
-#korean-feed > .vocabulary-button:last-child,
-.korean-question > .vocabulary-button:last-child {
+.curriculum-feed > .vocabulary-button:last-child,
+.curriculum-question > .vocabulary-button:last-child {
   background: var(--accent);
   border-color: var(--accent);
 }
 
-.korean-question > [hidden] {
+.curriculum-question > [hidden] {
   display: none;
 }
 
 @media (max-width: 39rem) {
-  #korean-level-nav {
+  .curriculum-nav {
     flex: 1 0 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .korean-nav-level:has(.korean-level-items:not([hidden])) {
+  .curriculum-nav-level:has(.curriculum-level-items:not([hidden])) {
     grid-column: 1 / -1;
   }
 }
 
 .hangul-guide,
-.korean-pattern-guide {
+.curriculum-pattern-guide {
   margin-block: 1.5rem 2rem;
 }
 
 .hangul-guide h2,
-.korean-pattern-guide h2,
-.korean-quiz-entry h2,
-#korean-feed > h2 {
+.curriculum-pattern-guide h2,
+.curriculum-quiz-entry h2,
+.curriculum-feed > h2 {
   font-size: 1.25rem;
   margin-bottom: 0.45rem;
 }
@@ -1633,7 +1648,7 @@ button:focus-visible {
 
 .hangul-keys,
 .hangul-sound,
-.korean-pattern-sample {
+.curriculum-pattern-sample {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1669,8 +1684,8 @@ button:focus-visible {
 }
 
 .hangul-letter-detail,
-.korean-pattern,
-.korean-quiz-entry {
+.curriculum-pattern,
+.curriculum-quiz-entry {
   padding: 1rem;
   border: 1px solid var(--divider);
   border-radius: 0.75rem;
@@ -1682,8 +1697,8 @@ button:focus-visible {
   line-height: 1.1;
 }
 
-.hangul-sound .korean-audio-status,
-.korean-pattern-sample .korean-audio-status {
+.hangul-sound .curriculum-audio-status,
+.curriculum-pattern-sample .curriculum-audio-status {
   flex-basis: 100%;
   margin: 0;
 }
@@ -1725,29 +1740,29 @@ button:focus-visible {
   height: auto;
 }
 
-.korean-pattern + .korean-pattern {
+.curriculum-pattern + .curriculum-pattern {
   margin-top: 0.45rem;
 }
 
-.korean-pattern summary {
+.curriculum-pattern summary {
   cursor: pointer;
 }
 
-.korean-pattern summary strong {
+.curriculum-pattern summary strong {
   display: inline-block;
   margin-inline: 0.2rem 0.6rem;
   color: #0b6b5e;
 }
 
-.korean-pattern-sample {
+.curriculum-pattern-sample {
   gap: 0.35rem 0.75rem;
 }
 
-.korean-quiz-entry {
+.curriculum-quiz-entry {
   margin-top: 1.5rem;
 }
 
-.korean-quiz-entry h2 {
+.curriculum-quiz-entry h2 {
   margin-top: 0;
 }
 
@@ -1757,11 +1772,11 @@ button:focus-visible {
   }
 }
 
-.korean-level-vocabulary {
+.curriculum-level-vocabulary {
   margin-bottom: 0;
 }
 
-.korean-level-vocabulary > div {
+.curriculum-level-vocabulary > div {
   display: grid;
   grid-template-columns: minmax(4rem, 1fr) minmax(5rem, 2fr) auto;
   align-items: center;
@@ -1770,31 +1785,31 @@ button:focus-visible {
   border-top: 1px solid var(--divider);
 }
 
-.korean-level-vocabulary dt {
+.curriculum-level-vocabulary dt {
   font-weight: var(--button-weight);
   overflow-wrap: anywhere;
 }
 
-.korean-level-vocabulary dd {
+.curriculum-level-vocabulary dd {
   margin: 0;
 }
 
-.korean-level-vocabulary .korean-audio-status {
+.curriculum-level-vocabulary .curriculum-audio-status {
   grid-column: 1 / -1;
 }
 
-.korean-nav-lesson,
-.korean-lesson-row {
+.curriculum-nav-lesson,
+.curriculum-lesson-row {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
-#korean-level-nav .korean-sidebar-test {
+.curriculum-nav .curriculum-sidebar-test {
   color: var(--muted);
   font-size: 0.86rem;
   padding-inline: 0.4rem;
 }
 
-#korean-level-nav .korean-nav-lesson .korean-sidebar-practice {
+.curriculum-nav .curriculum-nav-lesson .curriculum-sidebar-practice {
   padding-inline: 0.25rem;
 }
 
@@ -1990,11 +2005,43 @@ button:focus-visible {
 }
 
 @media (max-width: 32rem) {
-  .korean-lesson-row {
+  .curriculum-lesson-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .korean-lesson-row > .course-resource {
+  .curriculum-lesson-row > .course-resource {
     grid-column: 1 / -1;
   }
+}
+
+.spanish-extra-practice {
+  margin-top: 0.45rem;
+  padding: 0.65rem;
+  border-top: 1px solid var(--divider);
+  font-size: 0.9rem;
+}
+
+.spanish-extra-practice summary {
+  cursor: pointer;
+  font-weight: var(--button-weight);
+}
+
+#spanish-feed > .course-title {
+  margin-top: 0;
+}
+
+.account-progress:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--divider);
+  background: var(--mint);
+}
+
+.account-progress p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
 }

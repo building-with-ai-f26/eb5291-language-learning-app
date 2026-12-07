@@ -32,7 +32,7 @@ const replayPublicText = [
   '#grammar-guide :is(h2, button)', '#grammar-rules', '#tutorial-locked',
   '#best-friend-lesson :is(h2, h3, button)', '#best-friend-examples', '#best-friend-feedback',
   '#grammar-tutorial :is(h2, h3, button, legend)', '#tutorial-progress', '#tutorial-comparison', '#tutorial-feedback',
-  '#korean-feed :is(h1, h2, h3, h4, p, button, summary, strong, .hangul-stroke)',
+  ':is(#german-feed, #korean-feed, #spanish-feed) :is(h1, h2, h3, h4, p, button, summary, strong, .hangul-stroke)',
   '.analytics-panel summary', '.analytics-panel button', '.analytics-panel details > p',
   '.analytics-panel [data-replay] > p', '[data-recording-state]',
 ].join(', ');
@@ -91,7 +91,7 @@ function saveConsent(choice) {
   }
 }
 
-const learnerScreens = ['#learning-home', '#spanish-course', '#korean-course']
+const learnerScreens = ['#learning-home', '#spanish-course', '#korean-course', '#german-course']
   .map((selector) => document.querySelector(selector)).filter(Boolean);
 
 function learningProfileActive() {

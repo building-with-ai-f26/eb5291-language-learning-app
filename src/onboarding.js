@@ -1,6 +1,9 @@
 import { openWordReview, unlockedLevel } from './vocabulary.js';
 import { openKoreanPath, updateKoreanDashboard } from './korean.js';
-import { createCourseProgress } from './course-progress.js';
+import { openGermanPath, updateGermanDashboard } from './german.js';
+import { progressStore } from './progress-store.js';
+import { createLessonCourse } from './lesson-course.js';
+import { spanishCourseLevels as spanishLevels, spanishLessonQuestions } from './spanish-practice.js';
 
 const profileKey = 'spanish-study.profile';
 const activityKey = 'spanish-study.profile-active';
@@ -16,13 +19,35 @@ const usernameInput = document.querySelector('#username');
 const usernameError = document.querySelector('#username-error');
 const course = document.querySelector('#spanish-course');
 const koreanCourse = document.querySelector('#korean-course');
+const germanCourse = document.querySelector('#german-course');
 const courseViews = course.querySelectorAll('.course-feed > section');
+const spanishFeed = document.querySelector('#spanish-feed');
 const path = document.querySelector('.path');
 const pathTitle = document.querySelector('#path-title');
 const learningHome = document.querySelector('#learning-home');
 const learningTitle = document.querySelector('#learning-title');
 const learningUsername = document.querySelector('#learning-username');
 const courseProgress = document.querySelector('#course-progress');
+const accountProgress = document.querySelector('#account-progress');
+const accountProgressStatus = document.querySelector('#account-progress-status');
+const importProgress = document.querySelector('#import-browser-progress');
+const retrySync = document.querySelector('#retry-progress-sync');
+
+const spanish = createLessonCourse({
+  slug: 'spanish',
+  language: 'Spanish',
+  languageCode: 'es',
+  nativeName: 'Español',
+  intro: 'Start with Spanish spelling and sounds, or jump to the level you want to practice.',
+  levels: spanishLevels,
+  lessonQuestions: spanishLessonQuestions,
+  lessonId: (levelIndex, lessonIndex) => spanishLevels[levelIndex].lessons[lessonIndex].id,
+  activate() {
+    if (!spanishFeed.hidden) return;
+    hideCourseViews();
+    spanishFeed.hidden = false;
+  },
+});
 
 const workedExample = document.querySelector('#worked-example');
 for (const example of document.querySelectorAll('[data-worked-example]')) {
@@ -69,26 +94,59 @@ function saveProfile() {
 }
 
 function showScreen(moveFocus = false, choosingUsername = false) {
-  welcomeScreen.hidden = choosingUsername || active;
-  usernameScreen.hidden = !choosingUsername;
+  const signedIn = Boolean(progressStore.getStatus().userId);
+  const showLearning = signedIn || active;
+  welcomeScreen.hidden = choosingUsername || showLearning;
+  usernameScreen.hidden = !choosingUsername || signedIn;
   course.hidden = true;
   koreanCourse.hidden = true;
-  learningHome.hidden = !active;
+  germanCourse.hidden = true;
+  learningHome.hidden = !showLearning;
   createButton.hidden = Boolean(username);
   continueButton.hidden = !username;
   continueButton.textContent = username ? `Continue as ${username}` : '';
-  pathUsername.textContent = username;
-  learningUsername.textContent = username;
-  courseProgress.textContent = unlockedLevel() === 2
-    ? 'Level 1 review passed · Level 2 unlocked'
-    : 'Level 1 available · Level 2 locked';
-  updateKoreanDashboard();
+  pathUsername.textContent = signedIn ? 'Google account' : username;
+  learningUsername.textContent = pathUsername.textContent;
+  for (const button of leaveButtons) button.hidden = signedIn;
+  updateProgressDisplay();
 
   if (moveFocus) {
-    const nextFocus = choosingUsername ? usernameInput : active ? learningTitle : welcomeTitle;
+    const nextFocus = signedIn ? learningTitle : choosingUsername ? usernameInput : active ? learningTitle : welcomeTitle;
     nextFocus.focus();
   }
 }
+
+function updateProgressDisplay() {
+  courseProgress.textContent = unlockedLevel() === 2
+    ? 'Extra practice review passed · Sentence building unlocked'
+    : 'Extra practice review available';
+  const { passedLessons } = spanish.dashboardStatus();
+  const spanishLessonCount = spanishLevels.reduce((count, { lessons }) => count + lessons.length, 0);
+  document.querySelector('#spanish-curriculum-progress').textContent = `${passedLessons} of ${spanishLessonCount} lesson tests passed`;
+  updateKoreanDashboard();
+  updateGermanDashboard();
+
+  const { userId, sync, isCached, canImport } = progressStore.getStatus();
+  accountProgress.hidden = !userId;
+  importProgress.hidden = !canImport;
+  retrySync.hidden = sync !== 'error';
+  const message = sync === 'saved' ? 'Progress saved to your Google account.' : sync === 'error'
+    ? isCached ? 'Sync is unavailable. Your progress is saved on this device.'
+      : 'Sync is unavailable. Keep this tab open and retry to save your progress.'
+    : 'Syncing progress…';
+  if (accountProgressStatus.textContent !== message) accountProgressStatus.textContent = message;
+}
+
+importProgress.addEventListener('click', progressStore.importGuestProgress);
+retrySync.addEventListener('click', progressStore.requestSync);
+progressStore.subscribe((reason) => {
+  if (reason === 'account') {
+    window.speechSynthesis?.cancel();
+    showScreen(true);
+  } else {
+    updateProgressDisplay();
+  }
+});
 
 createButton.addEventListener('click', () => {
   if (!username) showScreen(true, true);
@@ -121,7 +179,7 @@ for (const button of document.querySelectorAll('[data-open-spanish]')) {
   button.addEventListener('click', () => {
     learningHome.hidden = true;
     course.hidden = false;
-    showLearningPath();
+    spanish.openPath();
   });
 }
 
@@ -133,7 +191,24 @@ for (const button of document.querySelectorAll('[data-open-korean]')) {
   });
 }
 
+for (const button of document.querySelectorAll('[data-open-german]')) {
+  button.addEventListener('click', () => {
+    learningHome.hidden = true;
+    germanCourse.hidden = false;
+    openGermanPath();
+  });
+}
+
 document.querySelector('#back-from-korean').addEventListener('click', () => showScreen(true));
+document.querySelector('#back-from-german').addEventListener('click', () => showScreen(true));
+
+for (const logo of document.querySelectorAll('[data-brand-home]')) {
+  logo.addEventListener('click', () => {
+    const back = logo.dataset.brandHome;
+    if (back) document.getElementById(back).click();
+    else learningTitle.focus();
+  });
+}
 
 document.querySelector('#sidebar-learning-path').addEventListener('click', showLearningPath);
 function startSpanishReview() {
@@ -153,54 +228,18 @@ for (const button of document.querySelectorAll('[data-course-target]')) {
   button.addEventListener('click', () => openCourseTarget(button.dataset.courseTarget));
 }
 
-function openGrammarLesson(id) {
-  if (unlockedLevel() < 2) return;
-  openCourseTarget('open-grammar');
-  document.getElementById(id).click();
-}
-
-const spanishLevelTwoLocked = () => unlockedLevel() < 2;
-const spanishProgress = createCourseProgress(document.querySelector('#spanish-lesson-progress'), {
-  language: 'Spanish',
-  scoreLabel: 'reviews',
-  levels: [
-    {
-      title: 'Everyday words',
-      lessons: [
-        { title: 'Vocabulary practice', open: () => openCourseTarget('open-vocabulary') },
-        { title: 'Level 1 review', open: startSpanishReview, passed: () => unlockedLevel() === 2 },
-      ],
-    },
-    {
-      title: 'Build a sentence',
-      lessons: [
-        { title: 'Sentence practice', open: () => openCourseTarget('level-two'), locked: spanishLevelTwoLocked },
-        { title: 'Describing things', open: () => openGrammarLesson('replay-tutorial'), locked: spanishLevelTwoLocked },
-        { title: 'My best friend', open: () => openGrammarLesson('open-best-friend'), locked: spanishLevelTwoLocked },
-      ],
-    },
-  ],
-});
-
-const spanishVocabularyTitle = document.querySelector('#vocabulary-title');
-function updateSpanishProgress() {
-  const view = [...courseViews].find((section) => !section.hidden);
-  switch (view?.id) {
-    case 'vocabulary': spanishProgress(0, spanishVocabularyTitle.textContent === 'Level 1 review' ? 1 : 0); break;
-    case 'sentence-lesson': spanishProgress(1, 0); break;
-    case 'grammar-tutorial': spanishProgress(1, 1); break;
-    case 'best-friend-lesson': spanishProgress(1, 2); break;
-    default: spanishProgress();
+const spanishViewObserver = new MutationObserver(() => {
+  if (spanishFeed.hidden) {
+    spanish.clearSelection();
+    spanish.stopSpeech();
   }
-}
+});
+spanishViewObserver.observe(spanishFeed, { attributeFilter: ['hidden'] });
 
-const spanishProgressObserver = new MutationObserver(updateSpanishProgress);
-for (const view of courseViews) spanishProgressObserver.observe(view, { attributeFilter: ['hidden'] });
-spanishProgressObserver.observe(spanishVocabularyTitle, { childList: true });
-spanishProgressObserver.observe(document.querySelector('#level-two'), { attributeFilter: ['disabled'] });
-updateSpanishProgress();
-
-document.querySelector('#back-to-learning').addEventListener('click', () => showScreen(true));
+document.querySelector('#back-to-learning').addEventListener('click', () => {
+  spanish.stopSpeech();
+  showScreen(true);
+});
 
 usernameForm.addEventListener('submit', (event) => {
   event.preventDefault();

@@ -30,7 +30,7 @@
 
 ## 5. Shipping
 
-- GitHub Pages publishes the learner app at `https://building-with-ai-f26.github.io/eb5291-language-learning-app/` from the root of `gh-pages`. The learner’s profile and progress stay in the browser. There are no hosted accounts or databases.
+- GitHub Pages publishes the learner app at `https://building-with-ai-f26.github.io/eb5291-language-learning-app/` from the root of `gh-pages`. Guest profiles and completions stay in the browser. Google sign-in can sync account completions through Supabase after the progress migration described in `README.md` is applied.
 - Pronunciation runs on the existing Cloudflare Worker. Keep `OPENROUTER_API_KEY` in the Worker secret store. It is never a Pages build variable. The Worker uses known lesson IDs, rate limits requests, and uses the free OpenRouter model with no paid fallback. See `SECURITY.md` for verified evidence.
 - In a clean release checkout, run `npm ci`. Put the existing browser-facing `VITE_POSTHOG_TOKEN` and `VITE_POSTHOG_API_HOST` in the ignored `.env`. Build the learner app with:
 

@@ -1,3 +1,6 @@
+import { createProgressApi } from './progress-api.js';
+import { progressStore } from './progress-store.js';
+
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
@@ -40,30 +43,36 @@ async function initializeGoogleAuth() {
   let message = 'Checking sign-in…';
 
   function render() {
+    const syncError = signedIn && progressStore.getStatus().sync === 'error';
     for (const { button, status } of controls) {
       button.textContent = signedIn ? 'Sign out' : 'Continue with Google';
       button.disabled = busy;
-      status.textContent = message;
+      status.textContent = message || (syncError ? 'Progress sync needs attention in My learning.' : '');
       status.style.display = 'block';
     }
   }
 
   render();
+  progressStore.subscribe((reason) => { if (reason === 'status') render(); });
   try {
     const { createClient } = await import('@supabase/supabase-js');
-    const { auth } = createClient(projectUrl, publishableKey, {
+    const client = createClient(projectUrl, publishableKey, {
       auth: { flowType: 'pkce', detectSessionInUrl: false },
     });
+    const { auth } = client;
+    const remote = createProgressApi(client);
     const result = code && !callbackFailed
       ? await auth.exchangeCodeForSession(code)
       : await auth.getSession();
     signedIn = Boolean(result.data.session);
+    progressStore.setAccount(result.data.session?.user.id, remote);
     busy = false;
     message = callbackFailed || result.error ? 'Google sign-in could not be completed. Please try again.' : '';
     render();
 
     auth.onAuthStateChange((event, session) => {
       signedIn = Boolean(session);
+      progressStore.setAccount(session?.user.id, remote);
       render();
     });
 
@@ -78,6 +87,7 @@ async function initializeGoogleAuth() {
             const { error } = await auth.signOut({ scope: 'local' });
             if (error) throw error;
             signedIn = false;
+            progressStore.setAccount();
             message = 'Signed out of Google in Word of Mouth.';
           } else {
             const { data, error } = await auth.signInWithOAuth({

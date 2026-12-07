@@ -18,7 +18,7 @@
         <div class="welcome-entry sign-in-entry">
           <p class="app-brand"><span aria-hidden="true">🌐</span></p>
           <h1 id="welcome-title" tabindex="-1">Word of Mouth</h1>
-          <p class="description">Learn Spanish and Korean, from your first words to full sentences.</p>
+          <p class="description">Learn Spanish, German, or Korean, from your first words to full sentences.</p>
           <div class="sign-in-actions">
             <div data-google-auth hidden></div>
             <div class="sign-in-divider" aria-hidden="true">or</div>
@@ -61,18 +61,23 @@
 
       <section class="learning-home" id="learning-home" aria-labelledby="learning-title" hidden>
         <div class="learning-header">
-          <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
+          <button class="app-brand brand-home" type="button" data-brand-home aria-label="Word of Mouth, My learning"><span aria-hidden="true">🌐</span> Word of Mouth</button>
           <div class="path-profile">
             <span id="learning-username"></span>
             <div data-google-auth hidden></div>
             <button class="vocabulary-button" type="button" data-leave-profile>Leave profile</button>
           </div>
         </div>
+        <div class="account-progress" id="account-progress" hidden>
+          <p id="account-progress-status" role="status"></p>
+          <button type="button" class="vocabulary-button" id="import-browser-progress" hidden>Add this browser’s guest progress to my account</button>
+          <button type="button" class="vocabulary-button" id="retry-progress-sync" hidden>Retry sync</button>
+        </div>
         <div class="learning-columns">
           <nav class="site-sidebar" aria-label="My learning sections">
             <h2>Saved languages</h2>
             <button type="button" data-open-spanish>Spanish</button>
-            <a href="#saved-german">German</a>
+            <button type="button" data-open-german>German</button>
             <button type="button" data-open-korean>Korean</button>
             <a href="#try-languages">Try new languages</a>
           </nav>
@@ -81,14 +86,15 @@
             <ul class="saved-courses">
               <li>
                 <div><h2>Spanish <span lang="es">Español</span></h2><p>Vocabulary, sentences, and grammar</p></div>
-                <button class="vocabulary-button onboarding-action" id="continue-course" type="button" data-open-spanish>Continue</button>
+                <button class="vocabulary-button course-continue" id="continue-course" type="button" data-open-spanish>Continue</button>
               </li>
               <li id="saved-german">
-                <div><h2>German <span lang="de">Deutsch</span></h2><p>Lessons coming soon</p></div>
+                <div><h2>German <span lang="de">Deutsch</span></h2><p>Pronunciation, verb position, cases, and conversation</p></div>
+                <button class="vocabulary-button course-continue" id="continue-german" type="button" data-open-german>Continue</button>
               </li>
               <li id="saved-korean">
                 <div><h2>Korean <span lang="ko">한국어</span></h2><p>Hangul, everyday sentences, and grammar</p></div>
-                <button class="vocabulary-button onboarding-action" id="continue-korean" type="button" data-open-korean>Start Korean</button>
+                <button class="vocabulary-button course-continue" id="continue-korean" type="button" data-open-korean>Continue</button>
               </li>
             </ul>
             <section id="try-languages" aria-labelledby="try-languages-title">
@@ -99,33 +105,51 @@
           <aside class="learning-progress" aria-labelledby="learning-progress-title">
             <h2 id="learning-progress-title">Language progress</h2>
             <dl>
-              <div><dt>Spanish</dt><dd id="course-progress"></dd></div>
-              <div><dt>German</dt><dd>Coming soon</dd></div>
+              <div><dt>Spanish</dt><dd id="spanish-curriculum-progress"></dd><dd id="course-progress"></dd></div>
+              <div><dt>German</dt><dd id="german-progress"></dd></div>
               <div><dt>Korean</dt><dd id="korean-progress"></dd></div>
             </dl>
           </aside>
         </div>
       </section>
 
+      <section class="course-site" id="german-course" aria-label="German course" hidden>
+        <header class="learning-header course-header">
+          <button class="app-brand brand-home" type="button" data-brand-home="back-from-german" aria-label="Word of Mouth, My learning"><span aria-hidden="true">🌐</span> Word of Mouth</button>
+          <div data-google-auth hidden></div>
+        </header>
+        <div class="course-columns">
+          <nav class="site-sidebar" aria-label="German course">
+            <button type="button" id="back-from-german">← My learning</button>
+            <h2>German</h2>
+            <button type="button" id="german-learning-path">Your learning path</button>
+            <div id="german-level-nav" class="curriculum-nav"></div>
+          </nav>
+          <div class="course-feed curriculum-feed" id="german-feed"></div>
+          <aside id="german-lesson-progress" class="course-progress-panel" aria-label="German course progress"></aside>
+        </div>
+      </section>
+
       <section class="course-site" id="korean-course" aria-label="Korean course" hidden>
         <header class="learning-header course-header">
-          <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
+          <button class="app-brand brand-home" type="button" data-brand-home="back-from-korean" aria-label="Word of Mouth, My learning"><span aria-hidden="true">🌐</span> Word of Mouth</button>
+          <div data-google-auth hidden></div>
         </header>
         <div class="course-columns">
           <nav class="site-sidebar" aria-label="Korean course">
             <button type="button" id="back-from-korean">← My learning</button>
             <h2>Korean</h2>
             <button type="button" id="korean-learning-path">Your learning path</button>
-            <div id="korean-level-nav"></div>
+            <div id="korean-level-nav" class="curriculum-nav"></div>
           </nav>
-          <div class="course-feed" id="korean-feed"></div>
+          <div class="course-feed curriculum-feed" id="korean-feed"></div>
           <aside id="korean-lesson-progress" class="course-progress-panel" aria-label="Korean course progress"></aside>
         </div>
       </section>
 
       <section class="course-site" id="spanish-course" aria-label="Spanish course" hidden>
         <header class="learning-header course-header">
-          <p class="app-brand"><span aria-hidden="true">🌐</span> Word of Mouth</p>
+          <button class="app-brand brand-home" type="button" data-brand-home="back-to-learning" aria-label="Word of Mouth, My learning"><span aria-hidden="true">🌐</span> Word of Mouth</button>
           <div class="path-profile">
             <span id="path-username"></span>
             <div data-google-auth hidden></div>
@@ -137,14 +161,20 @@
           <nav class="site-sidebar" aria-label="Spanish course">
             <button id="back-to-learning" type="button">← My learning</button>
             <h2>Spanish</h2>
-            <button type="button" id="sidebar-learning-path">Your learning path</button>
-            <button type="button" data-course-target="open-vocabulary">Level 1 · Everyday words</button>
-            <button type="button" id="start-review">Start review</button>
-            <button type="button" id="sidebar-level-two" data-course-target="level-two" disabled>Level 2 · Build a sentence <small id="sidebar-level-two-status">Locked</small></button>
-            <button type="button" data-course-target="open-topics">Practice by topic</button>
-            <button type="button" data-course-target="open-grammar">Grammar guide</button>
+            <button type="button" id="spanish-learning-path">Your learning path</button>
+            <div id="spanish-level-nav" class="curriculum-nav"></div>
+            <details class="spanish-extra-practice">
+              <summary>Extra practice</summary>
+              <button type="button" id="sidebar-learning-path">Vocabulary and grammar overview</button>
+              <button type="button" data-course-target="open-vocabulary">Everyday words</button>
+              <button type="button" id="start-review">Vocabulary review</button>
+              <button type="button" id="sidebar-level-two" data-course-target="level-two" disabled>Build a sentence <small id="sidebar-level-two-status">Locked</small></button>
+              <button type="button" data-course-target="open-topics">Practice by topic</button>
+              <button type="button" data-course-target="open-grammar">Grammar guide</button>
+            </details>
           </nav>
           <div class="course-feed">
+            <section class="curriculum-feed" id="spanish-feed" aria-label="Spanish lessons" hidden></section>
             <section class="path" aria-labelledby="path-title" hidden>
               <h1 class="course-title" id="path-title" tabindex="-1">Spanish</h1>
               <h2>Your learning path</h2>

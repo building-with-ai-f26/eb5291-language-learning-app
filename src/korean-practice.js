@@ -3,9 +3,7 @@ import { koreanLevels } from './korean-content.js';
 import { grammarExamples, linkingExamples } from './korean-practice-content.js';
 import { shuffle } from './shuffle.js';
 
-export const practiceLength = 20;
-export const lessonTestLength = 5;
-export const lessonPassPercent = 80;
+import { lessonTestLength, practiceLength } from './lesson-settings.js';
 
 const initials = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
 const vowels = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];

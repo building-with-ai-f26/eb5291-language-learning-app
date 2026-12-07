@@ -2,6 +2,7 @@ import { everydayWords, vocabulary } from './vocabulary-content.js';
 import { openSentences } from './sentences.js';
 import { shuffle } from './shuffle.js';
 import { createVocabularyHearIt } from './lesson-audio.js';
+import { progressStore } from './progress-store.js';
 
 const path = document.querySelector('.path');
 const openButton = document.querySelector('#open-vocabulary');
@@ -43,7 +44,6 @@ const sidebarLevelTwoStatus = document.querySelector('#sidebar-level-two-status'
 
 const reviewLength = 5;
 const passingScore = 4;
-const unlockKey = 'spanish-study.level-two-unlocked';
 const practiceSessions = new Map();
 
 let cardIndex = 0;
@@ -57,24 +57,24 @@ export function unlockedLevel() {
   return levelTwo.disabled ? 1 : 2;
 }
 
-function showLevelTwoUnlocked() {
-  levelTwo.classList.remove('level--locked');
-  levelTwo.disabled = false;
-  levelTwoDescription.textContent = 'Put Spanish word tiles in order to build a sentence.';
-  levelTwoStatus.textContent = 'Unlocked';
-  levelOneStatus.textContent = 'Review passed';
-  levelOneAction.textContent = 'Practice';
-  levelOneAction.removeAttribute('data-next');
-  levelTwoAction.hidden = false;
-  sidebarLevelTwo.disabled = false;
-  sidebarLevelTwoStatus.hidden = true;
+function updateLevelTwo() {
+  const unlocked = progressStore.readCourse('spanish-extra').has('level-two-unlocked');
+  if (levelTwo.disabled === !unlocked) return;
+  levelTwo.classList.toggle('level--locked', !unlocked);
+  levelTwo.disabled = !unlocked;
+  levelTwoDescription.textContent = unlocked ? 'Put Spanish word tiles in order to build a sentence.'
+    : 'Pass the Level 1 review to unlock this lesson.';
+  levelTwoStatus.textContent = unlocked ? 'Unlocked' : 'Locked';
+  levelOneStatus.textContent = unlocked ? 'Review passed' : 'Available';
+  levelOneAction.textContent = unlocked ? 'Practice' : 'Start';
+  levelOneAction.toggleAttribute('data-next', !unlocked);
+  levelTwoAction.hidden = !unlocked;
+  sidebarLevelTwo.disabled = !unlocked;
+  sidebarLevelTwoStatus.hidden = unlocked;
 }
 
-try {
-  if (localStorage.getItem(unlockKey) === 'true') showLevelTwoUnlocked();
-} catch {
-  // The quiz still works when browser storage is unavailable.
-}
+progressStore.subscribe((reason) => { if (reason !== 'status') updateLevelTwo(); });
+updateLevelTwo();
 
 function similarity(entry, candidate) {
   const sharesContext = candidate.contexts.some((context) => entry.contexts.includes(context));
@@ -171,12 +171,8 @@ function finishReview() {
   reviewScore.textContent = `Score: ${score}/${reviewLength}`;
   let unlockedForVisit = false;
   if (passed) {
-    showLevelTwoUnlocked();
-    try {
-      localStorage.setItem(unlockKey, 'true');
-    } catch {
-      unlockedForVisit = true;
-    }
+    const saved = progressStore.record('spanish-extra', 'level-two-unlocked');
+    unlockedForVisit = !saved && !progressStore.getStatus().userId;
   }
 
   const canStartLevelTwo = unlockedLevel() === 2;

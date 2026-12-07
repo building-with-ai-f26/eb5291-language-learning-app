@@ -23,3 +23,21 @@ The question banks were checked across all 35 lessons for 20 distinct practice p
 The course-wide panel was checked from the Korean overview, level pages, lessons, practice, tests, and quizzes. It lists 35 lessons under six dividers, scrolls to the active lesson, and keeps its overall count when navigating. At phone width the panel opens above the lesson. Spanish checks confirmed the existing review pass and locked or unlocked lesson links.
 
 Run `node --test tests/korean-practice.test.js` to check that all 35 lesson tests use five separate examples and that grammar tests mix four question formats. For a browser check, take **Level 2 → Describe people and things → Test** and look for five different situations across the five questions.
+
+## Spanish course smoke check
+
+From **My learning**, open **Spanish → Read and write Spanish → Opening question and exclamation marks**. Check all three worked examples, then pass the lesson test with four out of five correct. Reopen Spanish and confirm that the progress panel counts the pass. **Extra practice** opens the original vocabulary and grammar activities.
+
+Run `node --test tests/*.test.js` to check the Spanish question banks and Korean test variation. The Spanish checks cover all 35 lessons, distinct test scenes, four question formats, and the spelling distractors for ñ, accent marks, and opening punctuation.
+
+## German course smoke check
+
+From **My learning**, open **German → Read and pronounce German → Umlauts: ä, ö, and ü**. Open the examples, then pass the test with four out of five correct. Reload and check that the German course still shows one lesson passed. On a device with a German voice, use **Listen** on the first example to hear *Der Bär schläft*.
+
+The German automated tests cover all 35 lesson banks, separate test examples, and drills for umlauts, ß, noun capitalization, and ch. The browser smoke check also exercises all lesson and quiz entry points and checks that the audio control selects a simulated German system voice.
+
+## Account progress smoke check
+
+Run `node --test tests/progress-store.test.js` to exercise guest import, account isolation, offline retry, and merging progress from different devices. The account-sync browser check uses a simulated signed-in session and Data API. The migration checks use local PostgreSQL with authenticated and anonymous roles.
+
+With the migration applied to the Google sign-in project, sign in, pass a lesson test, and wait for **Progress saved to your Google account** under **My learning**. Open a private browser window, use the same Google account, and check that the lesson still shows as passed. Sign out and check that any guest progress remains available in the original browser.
