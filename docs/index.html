@@ -59,6 +59,7 @@
     .flow { padding: 0.8rem 1rem 0.8rem 2.4rem; border-radius: 0.6rem; background: var(--mint); }
     li + li { margin-top: 0.3rem; }
     figure { margin: 1.25rem 0 0; }
+    .demo-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 0.75rem; border-radius: 0.6rem; background: var(--ink); }
     img { display: block; width: 100%; height: auto; border: 1px solid var(--divider); border-radius: 0.6rem; }
     figcaption { font-size: 0.9rem; margin-top: 0.4rem; }
     code { overflow-wrap: anywhere; }
@@ -84,7 +85,12 @@
 
     <section aria-labelledby="demo">
       <h2 id="demo">Demo</h2>
-      <!-- Add the two-minute demo video link here once it is ready to share. -->
+      <h3 id="build-5-video">Watch the Build 5 demo</h3>
+      <p>A two-minute walkthrough of the local redesign preview, with narration and captions.</p>
+      <video class="demo-player" controls playsinline preload="metadata" aria-labelledby="build-5-video">
+        <source vite-ignore src="./word-of-mouth-build-5-demo.mp4" type="video/mp4">
+      </video>
+      <p><a href="./word-of-mouth-build-5-demo.mp4">Open the Build 5 demo MP4 directly</a></p>
       <p>Tap the speaker on a word card to hear how it’s pronounced.</p>
       <div class="links">
         <a class="button" data-analytics-event="try_app_clicked" href="https://building-with-ai-f26.github.io/eb5291-language-learning-app/">Try the app</a>
@@ -143,7 +149,7 @@
       <p><strong>What we learned.</strong> The course overview needs to show the next lesson in context. A live pageview or speaker event can confirm that an opted-in learner reached the app and used the audio. Whether they completed the lesson or understood its explanation requires a separate observation.</p>
       <p><strong>Release checks.</strong> A pattern scan found no matches for common private key formats in 257 blobs reachable from the local Git refs, six compiled browser files, or six browser files downloaded from the live learner app and Product Page. The prior <a href="https://github.com/building-with-ai-f26/eb5291-language-learning-app/actions/runs/46459803908">Pages build and deployment checked</a> reported success.</p>
       <p><strong>Operations and cost.</strong> The existing Worker uses a free model with no paid fallback. The replacement OpenRouter key’s previously reported cap was $0. The cap is separate from actual spending. Build 5 agent spend, hosting and runtime charges, hours, and cumulative spend are pending reconciliation.</p>
-      <p><strong>Evidence pending.</strong> The independent live walkthrough and matching PostHog evidence, a timed rollback, and the two-minute demo video are required to close Build 5.</p>
+      <p><strong>Evidence pending.</strong> The independent live walkthrough and matching PostHog evidence, and a timed rollback, are still pending.</p>
     </section>
   </main>
   <footer data-analytics-surface="product_page"></footer>

@@ -103,15 +103,23 @@ export function createLessonCourse({
   const exerciseBar = element('div', '', 'exercise-header-inner');
   exerciseHeader.append(exerciseBar);
   course.prepend(exerciseHeader);
+  const exerciseNote = element('aside', '', 'exercise-note');
+  exerciseNote.hidden = true;
+  progressPanel.before(exerciseNote);
 
   const hero = element('div', '', 'course-hero');
   const heroInner = element('div', '', 'course-hero-inner');
   const breadcrumb = element('nav', '', 'course-breadcrumb');
   breadcrumb.setAttribute('aria-label', 'Breadcrumb');
   const dashboardLink = button('My learning', () => course.querySelector('[data-course-home]').click(), 'text-action');
-  const separator = element('span', '/');
-  separator.setAttribute('aria-hidden', 'true');
-  breadcrumb.append(dashboardLink, separator, element('span', language));
+  function breadcrumbSeparator() {
+    const separator = element('span', '/');
+    separator.setAttribute('aria-hidden', 'true');
+    return separator;
+  }
+  const courseLabel = element('span', language);
+  const courseLink = button(language, openPath, 'text-action');
+  breadcrumb.append(dashboardLink, breadcrumbSeparator(), courseLabel);
   const heroText = element('div');
   const heroTitle = heading('h1', `${language} `, 'course-title');
   heroTitle.append(foreignText('span', nativeName, 'curriculum-title-script'));
@@ -135,8 +143,10 @@ export function createLessonCourse({
     heroMeter.append(segment);
     return segment;
   });
-  const heroAction = button('', openNext, 'vocabulary-button primary-action');
-  heroProgress.append(heroScore, heroMeter, heroAction);
+  const heroAction = button('', openNext, 'vocabulary-button primary-action hero-next-action');
+  const heroLessonActions = element('div', '', 'hero-lesson-actions');
+  heroLessonActions.hidden = true;
+  heroProgress.append(heroScore, heroMeter, heroAction, heroLessonActions);
   heroInner.append(breadcrumb, heroText, heroProgress);
   hero.append(heroInner);
   course.prepend(hero);
@@ -300,6 +310,9 @@ export function createLessonCourse({
       progressPanel.querySelector('details').open = detailProgressOpen;
     }
     delete feed.dataset.page;
+    heroLessonActions.hidden = true;
+    courseLabel.removeAttribute('aria-current');
+    breadcrumb.replaceChildren(dashboardLink, breadcrumbSeparator(), courseLabel);
   }
 
   function selectCoursePage(levelIndex, selector, lessonIndex) {
@@ -311,13 +324,23 @@ export function createLessonCourse({
     const current = levelIndex === undefined ? pathButton : sidebar.children[levelIndex].querySelector(selector);
     current.setAttribute('aria-current', 'page');
     currentPage = [levelIndex, lessonIndex, selector === '.curriculum-sidebar-quiz'];
+    if (levelIndex !== undefined) {
+      const levelLabel = `Level ${levelIndex + 1}`;
+      const levelCrumb = lessonIndex === undefined ? element('span', levelLabel)
+        : button(levelLabel, () => openLevel(levelIndex), 'text-action');
+      breadcrumb.replaceChildren(dashboardLink, breadcrumbSeparator(), courseLink, breadcrumbSeparator(), levelCrumb);
+      if (lessonIndex !== undefined) {
+        breadcrumb.append(breadcrumbSeparator(), element('span', `Lesson ${lessonIndex + 1}`));
+      }
+      breadcrumb.lastElementChild.setAttribute('aria-current', 'page');
+    }
     updateCourseProgress(...currentPage);
   }
 
   function openLevel(levelIndex) {
     selectCoursePage(levelIndex, '.curriculum-level-overview');
     const level = levels[levelIndex];
-    const title = heading('h1', level.title, 'course-title');
+    const title = heading('h2', level.title, 'course-title');
     const guide = level.lessons.some(({ pattern }) => pattern) ? patternGuide(level) : null;
     const lessons = element('ol', '', 'curriculum-lesson-list');
     for (const [lessonIndex, lesson] of level.lessons.entries()) {
@@ -332,7 +355,7 @@ export function createLessonCourse({
       lessons.append(item);
     }
     const quiz = element('section', '', 'curriculum-quiz-entry');
-    const quizButton = button('Take level quiz', () => openExercise(levelIndex));
+    const quizButton = button('Take level quiz', () => openExercise(levelIndex), 'vocabulary-button primary-action');
     quizButton.dataset.curriculumQuiz = levelIndex;
     quiz.append(element('h2', 'Level quiz'), element('p', `${level.review.length} questions with feedback after each answer.`), quizButton);
     const instructions = element('p', `Each lesson has ${practiceLength} randomized practice questions and a ${lessonTestLength}-question test. Score at least ${lessonPassPercent}% to pass.`);
@@ -417,35 +440,47 @@ export function createLessonCourse({
     selectCoursePage(levelIndex, `[data-curriculum-lesson="${lessonIndex}"]`, lessonIndex);
     const level = levels[levelIndex];
     const lesson = level.lessons[lessonIndex];
-    const title = heading('h1', lesson.title, 'course-title');
-    const context = element('p', `${language} · Level ${levelIndex + 1} · Lesson ${lessonIndex + 1}`, 'section-label lesson-context');
-    const back = button(`← ${level.title}`, () => openLevel(levelIndex));
-    const actions = element('div', '', 'curriculum-actions');
-    actions.append(button('Practice this lesson', () => openExercise(levelIndex, lessonIndex)), lessonTestButton(levelIndex, lessonIndex));
+    const title = heading('h2', lesson.title, 'course-title');
+    const context = element('p', `Level ${levelIndex + 1} · Lesson ${lessonIndex + 1}`, 'section-label lesson-context');
+    heroLessonActions.replaceChildren(
+      lessonPracticeButton(levelIndex, lessonIndex, 'vocabulary-button primary-action'),
+      lessonTestButton(levelIndex, lessonIndex),
+    );
+    heroLessonActions.hidden = false;
     if (lesson.chart) {
-      showPage(title, context, back, renderChart(speechControls), actions);
+      renderPage('detail', title, context, title, renderChart(speechControls));
       return;
     }
     const examples = element('section', '', 'curriculum-examples');
     examples.setAttribute('aria-label', 'Worked examples');
     examples.append(...lesson.examples.map(workedExample));
+    const actions = element('div', '', 'curriculum-actions');
     if (lessonIndex + 1 < level.lessons.length) {
       actions.append(button('Next lesson', () => openLesson(levelIndex, lessonIndex + 1)));
     } else {
       actions.append(button('Take level quiz', () => openExercise(levelIndex)));
     }
-    showPage(title, context, back, element('h2', levelIndex === 0 ? 'How to read it' : 'How to form it'),
-      element('p', lesson.rule, 'curriculum-rule'), element('h2', 'Worked examples'), examples, actions);
+    renderPage('detail', title, context, title, element('h3', levelIndex === 0 ? 'How to read it' : 'How to form it'),
+      element('p', lesson.rule, 'curriculum-rule'), element('h3', 'Worked examples'), examples, actions);
   }
 
   function openExercise(levelIndex, lessonIndex, isTest = false) {
     const isLevelQuiz = lessonIndex === undefined;
+    const focused = isTest || isLevelQuiz;
     const activity = isTest ? 'test' : 'practice';
     const selector = isLevelQuiz ? '.curriculum-sidebar-quiz' : `[data-curriculum-${activity}="${lessonIndex}"]`;
     selectCoursePage(levelIndex, selector, lessonIndex);
+    if (!focused) {
+      heroLessonActions.replaceChildren(lessonTestButton(levelIndex, lessonIndex, 'vocabulary-button primary-action'));
+      heroLessonActions.hidden = false;
+    }
     const level = levels[levelIndex];
     const lesson = level.lessons[lessonIndex];
     const questions = isLevelQuiz ? level.review : lessonQuestions(levelIndex, lessonIndex, isTest);
+    exerciseNote.hidden = isTest || !lesson?.rule;
+    if (!exerciseNote.hidden) {
+      exerciseNote.replaceChildren(element('h2', 'Lesson note'), element('p', lesson.rule));
+    }
     const exerciseLabel = isLevelQuiz ? `${language} · Level ${levelIndex + 1} quiz`
       : `${language} · Level ${levelIndex + 1} · Lesson ${lessonIndex + 1} ${activity}`;
     const close = button('×', () => {
@@ -454,6 +489,7 @@ export function createLessonCourse({
     }, 'exercise-close');
     close.setAttribute('aria-label', 'Exit exercise');
     const back = () => isLevelQuiz ? openLevel(levelIndex) : openLesson(levelIndex, lessonIndex);
+    const practiceBack = focused ? null : button('← Lesson', back, 'text-action');
     let correct = 0;
 
     function finish() {
@@ -467,32 +503,32 @@ export function createLessonCourse({
         : 'Practice complete. Take the lesson test when you’re ready.';
       const actions = element('div', '', 'curriculum-actions');
       actions.append(button('Try again', () => openExercise(levelIndex, lessonIndex, isTest)));
-      if (!isLevelQuiz && !isTest) {
-        actions.append(lessonTestButton(levelIndex, lessonIndex));
-      } else if (isTest && !passed) {
+      if (isTest && !passed) {
         actions.append(lessonPracticeButton(levelIndex, lessonIndex));
       } else if (isTest && lessonIndex + 1 < level.lessons.length) {
         actions.append(button('Next lesson', () => openLesson(levelIndex, lessonIndex + 1)));
       } else if (isTest) {
         actions.append(button('Take level quiz', () => openExercise(levelIndex)));
-      } else if (passed && levelIndex + 1 < levels.length) {
+      } else if (isLevelQuiz && passed && levelIndex + 1 < levels.length) {
         actions.append(button('Next level', () => openLevel(levelIndex + 1)));
       }
+      if (focused) actions.lastElementChild.classList.add('primary-action');
       actions.append(button(isLevelQuiz ? 'Back to level' : 'Back to lesson', back));
-      showPage(heading('h1', `${correct} of ${questions.length} correct`, 'course-title'),
-        element('p', message), actions);
+      const title = heading(focused ? 'h1' : 'h2', `${correct} of ${questions.length} correct`, 'course-title');
+      renderPage(focused ? 'result' : 'practice', title, title, element('p', message), actions);
     }
 
     function showQuestion(index) {
       const question = questions[index];
       const card = element('section', '', 'curriculum-question');
       card.setAttribute('aria-labelledby', `${slug}-question-title`);
-      const prompt = heading('h1', question.prompt, 'exercise-prompt');
+      const prompt = heading(focused ? 'h1' : 'h2', question.prompt, 'exercise-prompt');
       prompt.id = `${slug}-question-title`;
       const feedback = element('p', '', 'curriculum-feedback');
       feedback.setAttribute('role', 'status');
       const advance = button(index + 1 === questions.length ? 'See results' : 'Next question',
-        () => index + 1 === questions.length ? finish() : showQuestion(index + 1));
+        () => index + 1 === questions.length ? finish() : showQuestion(index + 1),
+        'vocabulary-button primary-action');
       advance.hidden = true;
 
       function evaluate(isCorrect, answer) {
@@ -515,7 +551,13 @@ export function createLessonCourse({
         meter.append(mark);
       }
       const counter = element('p', `Question ${index + 1} of ${questions.length}`, 'curriculum-question-count');
-      exerciseBar.replaceChildren(close, element('p', exerciseLabel, 'exercise-location'), meter, counter);
+      if (focused) {
+        exerciseBar.replaceChildren(close, element('p', exerciseLabel, 'exercise-location'), meter, counter);
+      } else {
+        const inlineHeader = element('div', '', 'study-progress');
+        inlineHeader.append(practiceBack, meter, counter);
+        card.append(element('p', exerciseLabel, 'section-label lesson-context'), inlineHeader);
+      }
       const task = question.tiles ? 'Build the sentence' : 'Choose an answer';
       card.append(element('p', task, 'section-label'), prompt);
       if (isTest && index === 0) card.append(element('p', `${lessonPassPercent}% to pass.`, 'exercise-pass-score'));
@@ -528,16 +570,21 @@ export function createLessonCourse({
           builder.lock();
           check.disabled = true;
           evaluate(matchesAnswer(question.tiles, builder.answer()), question.tiles.join(' ') + question.punctuation);
-        });
+          check.hidden = true;
+        }, 'vocabulary-button primary-action');
         const builder = createTileBuilder(available, selected, check, feedback);
         builder.reset(question.tiles);
         for (const tile of available.children) tile.lang = languageCode;
         card.append(element('p', 'Choose tiles in order. Select a placed tile to remove it.'), selected, available, check);
       } else {
-        const choices = element('div', '', 'curriculum-actions');
+        const choices = element('div', '', 'exercise-choices');
         for (const value of shuffle([question.answer, ...question.alternatives])) {
           const option = button(value, () => {
-            for (const control of choices.children) control.disabled = true;
+            for (const control of choices.children) {
+              control.disabled = true;
+              if (control.textContent === question.answer) control.dataset.result = 'correct';
+              else if (control === option) control.dataset.result = 'incorrect';
+            }
             evaluate(value === question.answer, question.answer);
           });
           if (isForeignAnswer(question, value)) option.lang = languageCode;
@@ -547,7 +594,7 @@ export function createLessonCourse({
       }
 
       card.append(feedback, advance);
-      renderPage('exercise', prompt, card);
+      renderPage(focused ? 'exercise' : 'practice', prompt, card);
     }
 
     showQuestion(0);

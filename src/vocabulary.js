@@ -159,6 +159,7 @@ function finishPractice() {
 
 function startReview() {
   reviewWords = shuffle(everydayWords).slice(0, reviewLength);
+  card.dataset.activity = 'review';
   score = 0;
   title.textContent = 'Level 1 review';
   showCard(0);
@@ -199,6 +200,7 @@ export function openWords(entries, { key, alternatives, setSize, onBack = null }
   Object.assign(practice, { alternatives, setSize, onBack });
   practiceSessions.set(key, practice);
   reviewWords = null;
+  card.dataset.activity = 'practice';
   openWordView(onBack, onBack ? 'Practice words' : 'Everyday words');
   if (practice.index === practice.entries.length) {
     reviewResult.hidden = true;
