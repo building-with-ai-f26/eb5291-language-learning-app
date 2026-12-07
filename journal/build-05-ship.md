@@ -28,10 +28,9 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 - **How you diagnosed and fixed (or rolled back) them:** 
 
 ## 5. What it cost
-- **Agent / Token spend this week:** `$___`
-- **Hosting / API runtime spend this week:** `$___`
-- **Your hours spent this week:** `___ hrs`
-- **Cumulative project spend to date:** `$___`
+- **Build 5 direct spending:** `$0`
+- **Builder time for Build 5:** `8 hours`
+- **Cumulative project spend to date:** Pending confirmation.
 
 ## 6. Pod Critique Sign-off
 - **Tested by podmate(s):** 
@@ -39,7 +38,7 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 
 ## Release and verification
 
-- [Product Page](https://building-with-ai-f26.github.io/eb5291-language-learning-app/product/) and [live learner app](https://building-with-ai-f26.github.io/eb5291-language-learning-app/) already load. The new course experience is a local release candidate. The final PRD and Build 5 log draft are in `docs/index.html`.
+- [Product Page](https://building-with-ai-f26.github.io/eb5291-language-learning-app/product/) and [live learner app](https://building-with-ai-f26.github.io/eb5291-language-learning-app/) already load. The learner redesign, PRD v5, Build 5 log, and demo video are published. The [Build 5 Pages deployment](https://github.com/building-with-ai-f26/eb5291-language-learning-app/actions/runs/47870625006) succeeded.
 - Local commits show work on December 6 and 7 in New York time. Preserve the source commits when publishing. The weekly push still needs to be confirmed on the remote.
 - For a joint release, build with `npm run build` and the approved public production settings. Publish the generated learner `index.html`, `assets/`, and `product/` in the same Pages release. Save the current successful `gh-pages` commit before promoting the candidate.
 - **Build logs.** Open the repository’s [Actions history](https://github.com/building-with-ai-f26/eb5291-language-learning-app/actions) and inspect the **pages build and deployment** run that matches the release SHA.
