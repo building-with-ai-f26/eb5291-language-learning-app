@@ -1,3 +1,4 @@
+import { courseGoals } from './course-goals.js';
 import { progressStore } from './progress-store.js';
 import { createCourseProgress } from './course-progress.js';
 import { lessonPassPercent, lessonTestLength, practiceLength } from './lesson-settings.js';
@@ -32,9 +33,14 @@ export function createLessonCourse({
   const feed = document.getElementById(`${slug}-feed`);
   const sidebar = document.getElementById(`${slug}-level-nav`);
   const pathButton = document.getElementById(`${slug}-learning-path`);
+  const progressPanel = document.getElementById(`${slug}-lesson-progress`);
+  const columns = progressPanel.parentElement;
+  let detailProgressOpen = false;
 
+  const lessonCount = levels.reduce((count, level) => count + level.lessons.length, 0);
   let completed = progressStore.readCourse(slug);
   let currentPage = [];
+  const directoryResults = [];
   const lessonKey = (level, lesson) => `lesson-${level}-${lessonId(level, lesson)}`;
   const lessonTestKey = (level, lesson) => `lesson-test-${level}-${lessonId(level, lesson)}`;
   const reviewKey = (level) => `review-${level}`;
@@ -43,14 +49,35 @@ export function createLessonCourse({
     progressStore.record(slug, key);
   }
 
+  function passedInLevel(level, levelIndex) {
+    return level.lessons.filter((_, index) => completed.has(lessonTestKey(levelIndex, index))).length;
+  }
+
+  function nextLesson() {
+    for (const [levelIndex, level] of levels.entries()) {
+      const lessonIndex = level.lessons.findIndex((_, index) => !completed.has(lessonTestKey(levelIndex, index)));
+      if (lessonIndex !== -1) {
+        return { levelIndex, lessonIndex, ...level.lessons[lessonIndex] };
+      }
+    }
+    return null;
+  }
+
   function dashboardStatus() {
     return {
       passedLevels: levels.filter((_, index) => completed.has(reviewKey(index))).length,
-      passedLessons: levels.reduce((count, level, levelIndex) => count + level.lessons.filter(
-        (_, lessonIndex) => completed.has(lessonTestKey(levelIndex, lessonIndex)),
-      ).length, 0),
+      passedLessons: levels.reduce((count, level, index) => count + passedInLevel(level, index), 0),
+      lessonCount,
+      levelCount: levels.length,
       hasProgress: completed.size > 0,
+      next: nextLesson(),
     };
+  }
+
+  function openNext() {
+    const next = nextLesson();
+    if (next) openLesson(next.levelIndex, next.lessonIndex);
+    else openPath();
   }
 
   function foreignText(tag, text, className) {
@@ -60,40 +87,204 @@ export function createLessonCourse({
   }
 
   function showPage(title, ...content) {
-    activate();
-    stopSpeech();
-    feed.replaceChildren(title, ...content);
-    title.focus();
+    renderPage('detail', title, title, ...content);
   }
 
-  function levelRow(level, index) {
-    const row = element('li');
-    const open = button('', () => openLevel(index), 'level level-button course-row');
-    const label = element('span', `Level ${index + 1}`, 'level-label');
-    const name = element('span', level.title, 'level-title');
-    const description = element('span', level.description, 'level-description');
-    const text = element('span');
-    text.append(label, name, description);
-    const status = element('span', '', 'course-row-end');
-    const badge = element('span');
-    badge.dataset.curriculumReview = index;
-    const action = element('span', 'Open', 'course-action');
-    status.append(badge, action);
-    open.append(text, status);
-    row.append(open);
-    return row;
+  function renderPage(page, focus, ...content) {
+    activate();
+    stopSpeech();
+    feed.dataset.page = page;
+    feed.replaceChildren(...content);
+    focus.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  const exerciseHeader = element('header', '', 'exercise-header');
+  const exerciseBar = element('div', '', 'exercise-header-inner');
+  exerciseHeader.append(exerciseBar);
+  course.prepend(exerciseHeader);
+
+  const hero = element('div', '', 'course-hero');
+  const heroInner = element('div', '', 'course-hero-inner');
+  const breadcrumb = element('nav', '', 'course-breadcrumb');
+  breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+  const dashboardLink = button('My learning', () => course.querySelector('[data-course-home]').click(), 'text-action');
+  const separator = element('span', '/');
+  separator.setAttribute('aria-hidden', 'true');
+  breadcrumb.append(dashboardLink, separator, element('span', language));
+  const heroText = element('div');
+  const heroTitle = heading('h1', `${language} `, 'course-title');
+  heroTitle.append(foreignText('span', nativeName, 'curriculum-title-script'));
+  const facts = element('ul', '', 'course-facts');
+  for (const [label, count] of [['levels', levels.length], ['lessons', lessonCount], ['level quizzes', levels.length]]) {
+    const fact = element('li');
+    fact.append(element('strong', count), ` ${label}`);
+    facts.append(fact);
+  }
+  heroText.append(heroTitle, element('p', intro), facts);
+  const heroProgress = element('div', '', 'course-hero-progress');
+  const heroScore = element('p', '', 'hero-score');
+  const heroScoreText = element('span');
+  const heroPercent = element('span');
+  heroScore.append(heroScoreText, heroPercent);
+  const heroMeter = element('div', '', 'segmented-meter');
+  heroMeter.setAttribute('aria-hidden', 'true');
+  const segments = levels.map((level) => {
+    const segment = element('progress');
+    segment.max = level.lessons.length;
+    heroMeter.append(segment);
+    return segment;
+  });
+  const heroAction = button('', openNext, 'vocabulary-button primary-action');
+  heroProgress.append(heroScore, heroMeter, heroAction);
+  heroInner.append(breadcrumb, heroText, heroProgress);
+  hero.append(heroInner);
+  course.prepend(hero);
+
+  function updateHero() {
+    const { passedLessons, next, hasProgress } = dashboardStatus();
+    heroScoreText.textContent = `${passedLessons} of ${lessonCount} lesson tests passed`;
+    heroPercent.textContent = `${Math.round(passedLessons * 100 / lessonCount)}%`;
+    segments.forEach((segment, index) => { segment.value = passedInLevel(levels[index], index); });
+    heroAction.hidden = !next;
+    if (next) {
+      const arrow = element('span', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      heroAction.replaceChildren(`${hasProgress ? 'Continue' : 'Start'} Level ${next.levelIndex + 1} · Lesson ${next.lessonIndex + 1}`, arrow);
+    }
+  }
+
+  const overview = element('div', '', 'course-overview');
+  const overviewPath = element('ol', '', 'levels overview-levels');
+  const overviewMain = element('section', '', 'overview-main');
+  overviewMain.append(element('h2', 'Your learning path'), overviewPath);
+  const overviewAside = element('aside', '', 'overview-aside');
+  const objectives = element('section', '', 'overview-objectives');
+  const objectiveHeading = element('h2');
+  const objectiveList = element('ul');
+  objectives.append(objectiveHeading, objectiveList);
+  const quizSection = element('section', '', 'overview-quizzes');
+  const quizList = element('ul');
+  const allTests = button('All tests →', () => {
+    document.querySelector('.learner-nav [data-dashboard-view="tests"]').click();
+  }, 'text-action');
+  const laterQuizzes = element('li');
+  const laterQuizLabel = element('span');
+  const laterQuizAction = button('', () => allTests.click(), 'overview-quiz-link');
+  laterQuizAction.append(laterQuizLabel, element('span', 'View quizzes'));
+  laterQuizzes.append(laterQuizAction);
+  quizSection.append(element('h2', 'Level quizzes'), quizList, allTests);
+  const quizHelp = element('section');
+  quizHelp.append(element('h2', `Already know some ${language}?`),
+    element('p', 'Take any level quiz to check what you know. Each lesson’s progress updates when you pass its test.'));
+  overviewAside.append(objectives, quizSection, quizHelp);
+
+  if (slug === 'spanish') {
+    const extra = element('section');
+    extra.append(element('h2', 'Extra practice'), element('p', 'Review vocabulary, build sentences, or open the grammar guide.'),
+      button('Open extra practice →', () => course.querySelector('#sidebar-learning-path').click(), 'text-action'));
+    overviewAside.append(extra);
+  }
+  overview.append(overviewMain, overviewAside);
+
+  const overviewLevels = levels.map((level, levelIndex) => {
+    const row = element('li', '', 'overview-level');
+    const label = element('span', String(levelIndex + 1).padStart(2, '0'), 'level-label');
+    const summary = element('span', '', 'overview-level-summary');
+    summary.append(element('span', level.title, 'level-title'), element('span', level.description, 'level-description'));
+    const levelStatus = element('span', '', 'overview-level-status');
+    const openLevelButton = button('', () => openLevel(levelIndex), 'level-button overview-level-button');
+    openLevelButton.append(label, summary, levelStatus);
+
+    const lessonList = element('ol', '', 'overview-lesson-list');
+    const lessonRows = level.lessons.map((lesson, lessonIndex) => {
+      const item = element('li');
+      const open = button('', () => openLesson(levelIndex, lessonIndex), 'overview-lesson-button');
+      const status = element('span', '', 'overview-lesson-status');
+      const dot = element('span', '', 'overview-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      open.append(dot, element('span', lesson.title), status);
+      item.append(open);
+      lessonList.append(item);
+      return { open, status };
+    });
+    const quizLabel = `Level ${levelIndex + 1} quiz`;
+    const quizItem = element('li');
+    const quizButton = button('', () => openExercise(levelIndex), 'overview-lesson-button overview-quiz-button');
+    const inlineQuizStatus = element('span', '', 'overview-lesson-status');
+    const quizDot = element('span', '', 'overview-dot');
+    quizDot.setAttribute('aria-hidden', 'true');
+    quizButton.append(quizDot, element('span', quizLabel), inlineQuizStatus);
+    quizItem.append(quizButton);
+    lessonList.append(quizItem);
+    row.append(openLevelButton, lessonList);
+    overviewPath.append(row);
+
+    const quizRow = element('li');
+    const quizAction = button('', () => openExercise(levelIndex), 'overview-quiz-link');
+    const quizStatus = element('span');
+    quizAction.append(element('span', quizLabel), quizStatus);
+    quizRow.append(quizAction);
+    quizList.append(quizRow);
+    return { row, levelStatus, lessonList, lessonRows, quizButton, inlineQuizStatus, quizRow, quizStatus };
+  });
+
+  quizList.append(laterQuizzes);
+
+  let displayedObjectives;
+  function updateOverview() {
+    const next = nextLesson();
+    const activeLevel = next?.levelIndex ?? levels.length - 1;
+    const lastQuizShown = levels.reduce((last, _, index) => completed.has(reviewKey(index)) ? Math.max(last, index) : last,
+      activeLevel);
+    const firstGroupedLevel = lastQuizShown + 2;
+    laterQuizzes.hidden = firstGroupedLevel > levels.length;
+    laterQuizLabel.textContent = firstGroupedLevel === levels.length
+      ? `Level ${firstGroupedLevel} quiz` : `Levels ${firstGroupedLevel}–${levels.length}`;
+    if (activeLevel !== displayedObjectives) {
+      objectiveHeading.textContent = `At the end of Level ${activeLevel + 1}`;
+      objectiveList.replaceChildren(...courseGoals[slug][activeLevel].map((goal) => element('li', goal)));
+      displayedObjectives = activeLevel;
+    }
+    for (const [levelIndex, entry] of overviewLevels.entries()) {
+      const { row, levelStatus, lessonList, lessonRows, quizButton, inlineQuizStatus, quizRow, quizStatus } = entry;
+      const level = levels[levelIndex];
+      const passed = passedInLevel(level, levelIndex);
+      const active = activeLevel === levelIndex;
+      row.dataset.state = passed === level.lessons.length ? 'passed' : active ? 'current' : 'upcoming';
+      levelStatus.textContent = passed === level.lessons.length ? 'Complete'
+        : active || passed > 0 ? `${passed} of ${level.lessons.length} lessons` : `${level.lessons.length} lessons`;
+      lessonList.hidden = !active;
+      for (const [lessonIndex, { open, status }] of lessonRows.entries()) {
+        const done = completed.has(lessonTestKey(levelIndex, lessonIndex));
+        const current = next?.levelIndex === levelIndex && next.lessonIndex === lessonIndex;
+        open.dataset.state = done ? 'passed' : current ? 'current' : 'upcoming';
+        if (current) open.setAttribute('aria-current', 'step');
+        else open.removeAttribute('aria-current');
+        status.textContent = done ? 'Test passed' : current ? (completed.size ? 'Continue' : 'Start') : '';
+      }
+      quizRow.hidden = levelIndex > lastQuizShown;
+      const quizPassed = completed.has(reviewKey(levelIndex));
+      quizButton.dataset.state = quizPassed ? 'passed' : 'available';
+      inlineQuizStatus.textContent = quizPassed ? 'Quiz passed' : 'Take quiz';
+      quizStatus.textContent = quizPassed ? 'Passed' : 'Take quiz';
+    }
   }
 
   function openPath() {
     completed = progressStore.readCourse(slug);
     selectCoursePage();
-    const title = heading('h1', `${language} `, 'course-title');
-    title.append(foreignText('span', nativeName, 'curriculum-title-script'));
-    const description = element('p', intro);
-    const path = element('ol', '', 'levels course-rows');
-    path.append(...levels.map(levelRow));
-    showPage(title, description, path);
+    activate();
+    stopSpeech();
+    feed.dataset.page = 'path';
+    feed.replaceChildren(overview);
+    const disclosure = progressPanel.querySelector('details');
+    detailProgressOpen = disclosure.open;
+    disclosure.open = false;
+    overviewAside.append(progressPanel);
     updateBadges();
+    heroTitle.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   function setLevelExpanded(group, expanded) {
@@ -104,10 +295,16 @@ export function createLessonCourse({
   function clearSelection() {
     course.querySelector('.curriculum-nav [aria-current="page"]')?.removeAttribute('aria-current');
     pathButton.removeAttribute('aria-current');
+    if (progressPanel.parentElement !== columns) {
+      columns.append(progressPanel);
+      progressPanel.querySelector('details').open = detailProgressOpen;
+    }
+    delete feed.dataset.page;
   }
 
   function selectCoursePage(levelIndex, selector, lessonIndex) {
     clearSelection();
+    course.querySelector('.course-menu-toggle').setAttribute('aria-expanded', 'false');
     for (const [index, group] of Array.from(sidebar.children).entries()) {
       setLevelExpanded(group, index === levelIndex);
     }
@@ -221,11 +418,12 @@ export function createLessonCourse({
     const level = levels[levelIndex];
     const lesson = level.lessons[lessonIndex];
     const title = heading('h1', lesson.title, 'course-title');
+    const context = element('p', `${language} · Level ${levelIndex + 1} · Lesson ${lessonIndex + 1}`, 'section-label lesson-context');
     const back = button(`← ${level.title}`, () => openLevel(levelIndex));
     const actions = element('div', '', 'curriculum-actions');
     actions.append(button('Practice this lesson', () => openExercise(levelIndex, lessonIndex)), lessonTestButton(levelIndex, lessonIndex));
     if (lesson.chart) {
-      showPage(title, back, renderChart(speechControls), actions);
+      showPage(title, context, back, renderChart(speechControls), actions);
       return;
     }
     const examples = element('section', '', 'curriculum-examples');
@@ -236,7 +434,7 @@ export function createLessonCourse({
     } else {
       actions.append(button('Take level quiz', () => openExercise(levelIndex)));
     }
-    showPage(title, back, element('h2', levelIndex === 0 ? 'How to read it' : 'How to form it'),
+    showPage(title, context, back, element('h2', levelIndex === 0 ? 'How to read it' : 'How to form it'),
       element('p', lesson.rule, 'curriculum-rule'), element('h2', 'Worked examples'), examples, actions);
   }
 
@@ -248,7 +446,13 @@ export function createLessonCourse({
     const level = levels[levelIndex];
     const lesson = level.lessons[lessonIndex];
     const questions = isLevelQuiz ? level.review : lessonQuestions(levelIndex, lessonIndex, isTest);
-    const title = isLevelQuiz ? `${level.title} quiz` : `${isTest ? 'Test' : 'Practice'}: ${lesson.title}`;
+    const exerciseLabel = isLevelQuiz ? `${language} · Level ${levelIndex + 1} quiz`
+      : `${language} · Level ${levelIndex + 1} · Lesson ${lessonIndex + 1} ${activity}`;
+    const close = button('×', () => {
+      if (isLevelQuiz) openLevel(levelIndex);
+      else openLesson(levelIndex, lessonIndex);
+    }, 'exercise-close');
+    close.setAttribute('aria-label', 'Exit exercise');
     const back = () => isLevelQuiz ? openLevel(levelIndex) : openLesson(levelIndex, lessonIndex);
     let correct = 0;
 
@@ -283,7 +487,7 @@ export function createLessonCourse({
       const question = questions[index];
       const card = element('section', '', 'curriculum-question');
       card.setAttribute('aria-labelledby', `${slug}-question-title`);
-      const prompt = element('h2', question.prompt);
+      const prompt = heading('h1', question.prompt, 'exercise-prompt');
       prompt.id = `${slug}-question-title`;
       const feedback = element('p', '', 'curriculum-feedback');
       feedback.setAttribute('role', 'status');
@@ -303,8 +507,18 @@ export function createLessonCourse({
         advance.focus();
       }
 
-      card.append(element('p', `Question ${index + 1} of ${questions.length}`, 'curriculum-question-count'), prompt);
-      if (isTest && index === 0) card.append(element('p', `${lessonPassPercent}% to pass.`));
+      const meter = element('div', '', 'segmented-meter exercise-meter');
+      meter.setAttribute('aria-hidden', 'true');
+      for (let step = 0; step < questions.length; step += 1) {
+        const mark = element('span');
+        mark.dataset.step = step < index ? 'done' : step === index ? 'current' : 'remaining';
+        meter.append(mark);
+      }
+      const counter = element('p', `Question ${index + 1} of ${questions.length}`, 'curriculum-question-count');
+      exerciseBar.replaceChildren(close, element('p', exerciseLabel, 'exercise-location'), meter, counter);
+      const task = question.tiles ? 'Build the sentence' : 'Choose an answer';
+      card.append(element('p', task, 'section-label'), prompt);
+      if (isTest && index === 0) card.append(element('p', `${lessonPassPercent}% to pass.`, 'exercise-pass-score'));
       if (question.tiles) {
         const selected = element('div', '', 'curriculum-tile-selection');
         selected.setAttribute('aria-label', 'Selected tiles');
@@ -333,7 +547,7 @@ export function createLessonCourse({
       }
 
       card.append(feedback, advance);
-      showPage(heading('h1', title, 'course-title'), button('← Back', back), card);
+      renderPage('exercise', prompt, card);
     }
 
     showQuestion(0);
@@ -388,7 +602,7 @@ export function createLessonCourse({
     return group;
   }));
 
-  const updateCourseProgress = createCourseProgress(document.getElementById(`${slug}-lesson-progress`), {
+  const updateCourseProgress = createCourseProgress(progressPanel, {
     language,
     scoreLabel: 'lesson tests',
     levels: levels.map((level, levelIndex) => ({
@@ -406,13 +620,56 @@ export function createLessonCourse({
     })),
   });
 
-  function updateBadges() {
-    for (const label of feed.querySelectorAll('[data-curriculum-review]')) {
-      const index = Number(label.dataset.curriculumReview);
-      const passed = completed.has(reviewKey(index));
-      label.textContent = passed ? 'Quiz passed' : `${levels[index].lessons.length} lessons`;
-      label.nextElementSibling.textContent = passed ? 'Revisit' : 'Open';
+  function createTestDirectory(enterCourse) {
+    const directory = element('section', '', 'test-directory');
+    const quizzes = element('ul', '', 'test-list');
+    const lessons = element('div', '', 'test-levels');
+    for (const [levelIndex, level] of levels.entries()) {
+      const quiz = element('li');
+      const quizLabel = `Level ${levelIndex + 1} · ${level.title}`;
+      const details = element('span', quizLabel, 'test-row-title');
+      const status = element('span', '', 'test-status');
+      details.append(status);
+      directoryResults.push({ status, milestone: reviewKey(levelIndex) });
+      quiz.append(details, button('Take quiz',
+        () => enterCourse(() => openExercise(levelIndex))));
+      quizzes.append(quiz);
+
+      const group = element('details');
+      const list = element('ul', '', 'test-list');
+      for (const [lessonIndex, lesson] of level.lessons.entries()) {
+        const row = element('li');
+        const details = element('span', lesson.title, 'test-row-title');
+        const status = element('span', '', 'test-status');
+        details.append(status);
+        directoryResults.push({ status, milestone: lessonTestKey(levelIndex, lessonIndex) });
+        row.append(details, button('Take test',
+          () => enterCourse(() => openExercise(levelIndex, lessonIndex, true))));
+        list.append(row);
+      }
+      group.open = levelIndex === 0;
+      group.append(element('summary', quizLabel), list);
+      lessons.append(group);
     }
+    const quizColumn = element('section', '', 'test-quizzes');
+    const lessonColumn = element('section', '', 'test-lessons');
+    quizColumn.append(element('h2', 'Level quizzes'), quizzes);
+    lessonColumn.append(element('h2', 'Lesson tests'), lessons);
+    directory.append(quizColumn, lessonColumn);
+    updateDirectoryResults();
+    return directory;
+  }
+
+  function updateDirectoryResults() {
+    for (const { status, milestone } of directoryResults) {
+      status.textContent = completed.has(milestone) ? 'Passed' : '';
+    }
+  }
+
+  function updateBadges() {
+    updateHero();
+    updateDirectoryResults();
+    if (feed.dataset.page === 'path') updateOverview();
     for (const badge of feed.querySelectorAll('[data-curriculum-lesson-badge]')) {
       const [level, lesson] = badge.dataset.curriculumLessonBadge.split(':').map(Number);
       badge.textContent = completed.has(lessonTestKey(level, lesson)) ? 'Test passed'
@@ -439,7 +696,9 @@ export function createLessonCourse({
 
   return {
     openPath,
+    openNext,
     dashboardStatus,
+    createTestDirectory,
     stopSpeech,
     clearSelection() {
       clearSelection();

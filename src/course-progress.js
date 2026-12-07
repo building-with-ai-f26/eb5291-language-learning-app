@@ -89,7 +89,9 @@ export function createCourseProgress(panel, { language, scoreLabel, levels }) {
   disclosure.append(summary, scroll);
   panel.replaceChildren(disclosure);
   disclosure.open = desktopPanel.matches;
-  desktopPanel.addEventListener('change', ({ matches }) => { disclosure.open = matches; });
+  desktopPanel.addEventListener('change', ({ matches }) => {
+    if (!panel.closest('.overview-aside')) disclosure.open = matches;
+  });
 
   let active;
   function keepActiveEntryVisible() {

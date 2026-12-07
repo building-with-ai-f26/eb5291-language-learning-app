@@ -13,15 +13,20 @@ const replayAvailable = surface === 'learner_app'
 const eventKeys = new Set(['token', 'distinct_id', '$device_id', '$session_id', '$window_id', '$process_person_profile']);
 // These selectors use app-defined values. Profile names appear only in text and inputs.
 const replayLayoutAttributes = new Set([
-  'class', 'id', 'lang', 'aria-disabled', 'aria-invalid', 'aria-pressed',
-  'data-course-target', 'data-next', 'data-result', 'data-role',
+  'class', 'id', 'lang', 'aria-current', 'aria-disabled', 'aria-expanded', 'aria-invalid', 'aria-pressed',
+  'data-course-target', 'data-next', 'data-page', 'data-result', 'data-role', 'data-state', 'data-step',
 ]);
 // Only these app-owned controls and curriculum fields may show readable text in replay.
 const replayPublicText = [
   '.app-brand', '#welcome-title', '#welcome-screen .description', '.welcome-storage',
   '.sign-in-divider', '.sign-in-word-pair p', '#create-local-profile',
   '#username-title label', '#username-error', '#username-form button', '.welcome-example :is(p, dt, dd)',
-  '#learning-title', '#continue-course', '#continue-korean', '[data-leave-profile]', '[data-google-auth] > button',
+  '#learning-title', '.learner-nav button', '.course-menu-toggle', '.course-hero :is(h1, p, button)',
+  '.language-list h2', '.saved-courses :is(h3, button)', '.dashboard-courses button', '#resume-title',
+  '#resume-label', '#resume-description', '#resume-script span', '.dashboard-actions button',
+  '.test-directory :is(h2, summary, span, button)', '.dashboard-filters :is(h2, p, label)', '.exercise-header :is(button, p)',
+  '.course-overview :is(h2, button, p)', '.overview-objectives li',
+  '[data-leave-profile]', '[data-google-auth] > button',
   '.site-sidebar :is(h2, button, a)', '.saved-courses :is(h2, p)', '#try-languages :is(h2, p)',
   '.learning-progress :is(h2, dt, dd)', '#path-title', '.path > h2', '.course-rows button',
   '#topic-practice :is(h2, h3, h4, li, button)', '#topic-locked',
@@ -142,7 +147,7 @@ function maskReplayText(text, element) {
   if (element?.closest('#continue-local-profile') && text.startsWith('Continue as ')) {
     return `Continue as ${text.slice('Continue as '.length).replace(/\S/g, '*')}`;
   }
-  if (!element?.closest('input, textarea, select, [contenteditable], #learning-username, #path-username, #continue-local-profile')
+  if (!element?.closest('input, textarea, select, [contenteditable], #learning-username, .private-profile-name, .profile-initial, #continue-local-profile')
       && element?.closest(replayPublicText)) {
     return text;
   }

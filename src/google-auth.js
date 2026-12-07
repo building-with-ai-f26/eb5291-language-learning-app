@@ -47,7 +47,7 @@ async function initializeGoogleAuth() {
     for (const { button, status } of controls) {
       button.textContent = signedIn ? 'Sign out' : 'Continue with Google';
       button.disabled = busy;
-      status.textContent = message || (syncError ? 'Progress sync needs attention in My learning.' : '');
+      status.textContent = message || (syncError ? 'Progress sync needs attention under Progress.' : '');
       status.style.display = 'block';
     }
   }
