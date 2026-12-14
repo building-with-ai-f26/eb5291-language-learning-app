@@ -1,44 +1,26 @@
-# Sponsor Memo — Invest, Maintain, or Sunset
+# Word of Mouth | SWE AI Sponsor Memo
 
-Keep the finished memo to **one page**. Publish it here, link it from your Product Page, and submit in Icerynk.
+[Word of Mouth](https://building-with-ai-f26.github.io/eb5291-language-learning-app/) · Emma Bergqvist<br>
+Due Monday, December 14, 2026 at 11:59 p.m. New York time
 
-**Due:** Monday, Dec 14, 2026 at noon, New York time  
-**Product:** [Project Name] ([Live URL](#))  
-**Builder:** [Your Name]
+## 1. Executive Call: SUNSET
 
----
-
-## 1. Executive Call: `[INVEST / MAINTAIN / SUNSET]`
-*In 2–3 sentences, state your recommendation to a sponsor and the primary evidence behind your call.*
-
----
+I enjoyed building Word of Mouth, but I’d stop developing this version. If I came back to the idea, I’d start fresh with one language and a short set of lessons. I’d first test whether the explanations help a beginner build a new sentence on their own before building out a full course.
 
 ## 2. Real Usage & Evidence
-*Who actually used the product (outside of you), what job did they use it for, and what happened?*
 
-- **Users & sessions (with PostHog evidence):** 
-- **What worked in their hands:** 
-- **Where they got stuck or what broke:** 
+Four friends tried an earlier set of Spanish vocabulary cards. They got through the cards, but they could tap **Next** without guessing, and *pan* sometimes sounded like the English word “pan.” Friends also tried Build 5. Early PostHog tracking was unreliable, so I don’t have a reliable session count. The feedback helped me improve the app, but I didn’t test whether learners could apply what they learned to a new sentence.
 
----
+## 3. Time & Cost
 
-## 3. Total Cost of Ownership (TCO) & Unit Economics
-*Total what it actually cost to build and run over the 6-week sprint.*
+I spent **$0 out of pocket** and estimate about **27 hours** across the five builds: 8 hours on Keep in Touch before the pivot (3 + 5), and 19 hours on Word of Mouth (5 + 6 + 8). The 5 hours for Build 3 is my revised estimate. The tasks we tested incurred no out-of-pocket charges, but I didn’t track a separate cost per task.
 
-| Cost Category | Actual Spend | Notes |
-| :--- | :--- | :--- |
-| **Coding Agent / Build Tokens** | `$` | |
-| **Runtime Inference / API Calls** | `$` | Avg `$___` per user task |
-| **Hosting & Infrastructure** | `$` | |
-| **Builder Hours** | `___ hrs` | |
-| **Total Sprint Cost** | **`$___` + `___ hrs`** | |
+## 4. What Broke and How I Fixed It
 
----
+I made **Next** stay disabled until a learner guessed, whether they got it right or wrong. I also replaced all 100 Spanish vocabulary clips with a voice from Spain. In the public app, I checked that **Next** behaved as intended and that *pan* played all the way through.
 
-## 4. What Broke (and How You Recovered)
-*Name the most important failure modes—deterministic bugs, model hallucinations, latency, security/ops issues—and what your tests/evals caught (or missed).*
+I made smaller design fixes throughout the builds, too. Some screens didn’t make it obvious what to click next. In one case, tapping a button expanded a block of text over nearby text. I adjusted the layout so the text had room to open and made the next step clearer, including giving learners a clear way to retry or go back to practice after a quiz.
 
----
+## 5. What I’d Keep
 
-## 5. Risks & Next 30 Days
-*If we **Invest** or **Maintain**, what are the top operational, security, or cost risks, and what is the concrete 30-day plan? If we **Sunset**, what did we learn and what should be archived?*
+I’d archive the code, build logs, and demo, and leave the submitted links accessible for grading. If I started again, I’d keep the short practice sets and explanations, and make the exercises themselves fun without leaning on animations. My first test would be to watch a few beginners work through one lesson without coaching, then see whether they can build a new sentence without tiles.
